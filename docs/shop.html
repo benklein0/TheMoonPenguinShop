@@ -322,12 +322,15 @@ let activePriceRange = '';
 let searchQuery = '';
 
 // products.json itself is a static snapshot that's never updated after the
-// site is built, so it can't be trusted for stock status on its own. A
-// separate job scrapes Etsy daily and pushes which slugs have actually sold
-// out to this branch (kept off `main` on purpose -- see src/stockSync.js).
+// site is built, so neither its stock status nor its prices can be trusted
+// on their own. A separate job reads the shop's live Etsy listings daily and
+// pushes which products have sold out, and what each live product costs, to
+// this branch (kept off `main` on purpose -- see src/stockSync.js). Sold-out
+// status is matched by product id (soldOutIds) when the feed has it, falling
+// back to slugs (outOfStock) for older feeds.
 // This overlay is deliberately fail-safe: if the feed is unreachable, stale,
-// or malformed, we just keep products.json's own inStock values rather than
-// risk breaking the shop page.
+// or malformed, we just keep products.json's own inStock and price values
+// rather than risk breaking the shop page.
 const STOCK_FEED_URL = 'https://raw.githubusercontent.com/benklein0/TheMoonPenguinShop/stock/stock.json';
 const STOCK_FEED_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 4; // 4 days
 
@@ -339,9 +342,14 @@ async function applyStockFeed() {
     if (!feed || typeof feed.updated !== 'string' || !Array.isArray(feed.outOfStock)) return;
     const age = Date.now() - Date.parse(feed.updated);
     if (!(age >= 0) || age > STOCK_FEED_MAX_AGE_MS) return; // missing/invalid date, or too stale to trust
+    const soldOutIds = Array.isArray(feed.soldOutIds) ? new Set(feed.soldOutIds) : null;
     const outOfStockSlugs = new Set(feed.outOfStock);
+    const prices = feed.prices && typeof feed.prices === 'object' ? feed.prices : {};
     products.forEach(p => {
-      if (outOfStockSlugs.has(p.slug)) p.inStock = false;
+      const soldOut = soldOutIds ? soldOutIds.has(p.id) : outOfStockSlugs.has(p.slug);
+      if (soldOut) p.inStock = false;
+      const price = prices[p.id];
+      if (typeof price === 'number' && Number.isFinite(price) && price > 0) p.price = price;
     });
   } catch (e) {
     console.warn('Stock feed unavailable, showing products.json defaults:', e);

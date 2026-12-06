@@ -20,8 +20,13 @@
 // shop.html never sees it as stale), so running this hourly doesn't flood
 // the stock branch with identical commits.
 //
+// Prices come from the same listings: a product's price on the site is
+// whatever Etsy has for its live listing (USD only; anything else keeps the
+// products.json price). Each live product's price goes in the feed's
+// `prices` map, and shop.html overlays it the same way as sold-out status.
+//
 // This never touches docs/products.json or the main branch. It pushes a
-// small {updated, outOfStock: [slug, ...]} file to a dedicated `stock`
+// small {updated, outOfStock: [slug, ...], prices: {slug: number}} file to a dedicated `stock`
 // branch via the GitHub Contents API (needs a GITHUB_TOKEN with Contents
 // read/write on this repo) -- same reasoning as Muse's hashtags branch:
 // zero risk to the live product data or a GitHub Pages rebuild, and
@@ -90,11 +95,10 @@ async function getShopId() {
   return cachedShopId;
 }
 
-// Every active listing's title + main photo ID, straight from Etsy.
+// Every active listing's title, main photo ID and price, straight from Etsy.
 async function fetchActiveListings() {
   const shopId = await getShopId();
-  const titles = new Set();
-  const mainImages = new Set();
+  const listings = [];
   let seen = 0;
   let total = null;
   for (let offset = 0; ; offset += 100) {
@@ -106,14 +110,18 @@ async function fetchActiveListings() {
     seen += page.length;
     for (const l of page) {
       if (l.state !== 'active' || l.quantity <= 0) continue;
-      titles.add(normalizeTitle(l.title));
       const main = (l.images || []).slice().sort((a, b) => a.rank - b.rank)[0];
-      if (main) mainImages.add(String(main.listing_image_id));
+      listings.push({
+        title: l.title,
+        mainImage: main ? String(main.listing_image_id) : null,
+        price: l.price ? l.price.amount / l.price.divisor : null,
+        currency: l.price ? l.price.currency_code : null,
+      });
     }
     if (page.length < 100 || seen >= total) break;
   }
   if (seen < total) throw new Error(`only received ${seen} of ${total} active listings`);
-  return { titles, mainImages };
+  return listings;
 }
 
 // Minimal RFC 4180 parser: quoted fields may contain commas, newlines and
@@ -138,21 +146,54 @@ function parseCsv(text) {
   return rows.filter(r => r.some(v => v !== ''));
 }
 
-// Reads Etsy's listings export and returns the live titles + main photos.
+// Reads Etsy's listings export and returns the live listings (same shape as
+// fetchActiveListings).
 function readListingsCsv() {
   const [header, ...rows] = parseCsv(fs.readFileSync(LISTINGS_CSV_PATH, 'utf8').replace(/^\uFEFF/, ''));
   const col = name => header.indexOf(name);
-  const [iTitle, iQty, iImage] = [col('TITLE'), col('QUANTITY'), col('IMAGE1')];
+  const [iTitle, iQty, iImage, iPrice, iCurrency] = [col('TITLE'), col('QUANTITY'), col('IMAGE1'), col('PRICE'), col('CURRENCY_CODE')];
   if (iTitle < 0 || iImage < 0) throw new Error('missing TITLE/IMAGE1 columns');
-  const titles = new Set();
-  const mainImages = new Set();
+  const listings = [];
   for (const r of rows) {
     if (iQty >= 0 && Number(r[iQty]) <= 0) continue; // exported but none left
-    titles.add(normalizeTitle(r[iTitle]));
-    const img = mainImageId(r[iImage]);
-    if (img) mainImages.add(img);
+    const price = iPrice >= 0 ? Number(r[iPrice]) : NaN;
+    listings.push({
+      title: r[iTitle],
+      mainImage: mainImageId(r[iImage]),
+      price: Number.isFinite(price) ? price : null,
+      currency: iCurrency >= 0 ? r[iCurrency] : null,
+    });
   }
-  return { titles, mainImages };
+  return listings;
+}
+
+// Turns live listings into the feed: which products are sold out, and the
+// current price of each product that is still live. A product matches a
+// listing by title first, then by main photo.
+//
+// Keys: outOfStock lists slugs (what shop.html has always read), but slugs
+// aren't unique -- six colour variants have slugs cut to the same 60
+// characters -- so soldOutIds and prices are keyed by product id, which is.
+function buildFeed(products, listings) {
+  const byTitle = new Map();
+  const byImage = new Map();
+  for (const l of listings) {
+    const t = normalizeTitle(l.title);
+    if (!byTitle.has(t)) byTitle.set(t, l);
+    if (l.mainImage && !byImage.has(l.mainImage)) byImage.set(l.mainImage, l);
+  }
+
+  const outOfStock = [];
+  const soldOutIds = [];
+  const prices = {};
+  for (const p of products) {
+    const listing = byTitle.get(normalizeTitle(p.title)) || byImage.get(mainImageId(p.images));
+    if (!listing) { outOfStock.push(p.slug); soldOutIds.push(p.id); continue; }
+    if (listing.currency === 'USD' && Number.isFinite(listing.price) && listing.price > 0) {
+      prices[p.id] = Math.round(listing.price * 100) / 100;
+    }
+  }
+  return { outOfStock, soldOutIds, prices };
 }
 
 async function githubRequest(method, url, token, data, params) {
@@ -197,19 +238,25 @@ async function ensureStockBranch(token) {
   console.log(`🌿 Created "${STOCK_BRANCH}" branch for the stock feed`);
 }
 
+// Canonical form of the feed's contents, for comparing against the published
+// copy (key order and array order shouldn't count as a change).
+function feedFingerprint(feed) {
+  const prices = Object.entries(feed.prices || {}).sort(([a], [b]) => a.localeCompare(b));
+  return JSON.stringify([[...feed.outOfStock].sort(), [...(feed.soldOutIds || [])].sort(), prices]);
+}
+
 // Returns false (and pushes nothing) when the published feed already has
-// the same sold-out list and is fresh enough.
+// the same sold-out list and prices and is fresh enough.
 async function pushStockFile(token, content) {
   await ensureStockBranch(token);
   const { sha, content: current } = await getStockFile(token);
   if (current && Array.isArray(current.outOfStock)) {
-    const same = current.outOfStock.length === content.outOfStock.length &&
-      [...current.outOfStock].sort().join('\n') === [...content.outOfStock].sort().join('\n');
+    const same = feedFingerprint(current) === feedFingerprint(content);
     const age = Date.now() - Date.parse(current.updated);
     if (same && age >= 0 && age < FEED_REFRESH_MS) return false;
   }
   await githubRequest('put', `https://api.github.com/repos/${GITHUB_REPO}/contents/${STOCK_FILE_PATH}`, token, {
-    message: `Update stock feed (${content.outOfStock.length} sold out)`,
+    message: `Update stock feed (${content.outOfStock.length} sold out, ${Object.keys(content.prices).length} priced)`,
     content: Buffer.from(JSON.stringify(content, null, 2)).toString('base64'),
     branch: STOCK_BRANCH,
     sha: sha || undefined,
@@ -232,11 +279,11 @@ async function runStockSync() {
     return;
   }
 
-  let active;
+  let listings;
   let source;
   if (process.env.ETSY_API_KEY && process.env.ETSY_SHARED_SECRET && hasEtsySignIn()) {
     try {
-      active = await fetchActiveListings();
+      listings = await fetchActiveListings();
       source = 'Etsy API';
     } catch (e) {
       const detail = e.response?.data?.error || e.message;
@@ -245,9 +292,9 @@ async function runStockSync() {
   } else {
     console.warn('⚠️  Stock sync: Etsy not connected (needs ETSY_API_KEY, ETSY_SHARED_SECRET and ETSY_REFRESH_TOKEN -- see scripts/etsy-auth.js), using EtsyListingsDownload.csv');
   }
-  if (!active) {
+  if (!listings) {
     try {
-      active = readListingsCsv();
+      listings = readListingsCsv();
       source = 'EtsyListingsDownload.csv';
     } catch (csvErr) {
       console.warn('⚠️  Stock sync: could not read EtsyListingsDownload.csv, skipping this run:', csvErr.message);
@@ -260,18 +307,15 @@ async function runStockSync() {
   // refuse to publish a feed that would wrongly mark a huge chunk of the
   // catalog "sold out".
   const minExpected = Math.floor(products.length * 0.5);
-  if (active.titles.size < minExpected) {
-    console.warn(`⚠️  Stock sync: only found ${active.titles.size} active listings in ${source} (expected at least ${minExpected}) -- looks wrong, skipping this run`);
+  if (listings.length < minExpected) {
+    console.warn(`⚠️  Stock sync: only found ${listings.length} active listings in ${source} (expected at least ${minExpected}) -- looks wrong, skipping this run`);
     return;
   }
 
-  const outOfStock = products
-    .filter(p => !active.titles.has(normalizeTitle(p.title)) && !active.mainImages.has(mainImageId(p.images)))
-    .map(p => p.slug);
+  const { outOfStock, soldOutIds, prices } = buildFeed(products, listings);
+  console.log(`📦 Stock sync (${source}): ${outOfStock.length} of ${products.length} products look sold out, ${Object.keys(prices).length} priced`);
 
-  console.log(`📦 Stock sync (${source}): ${outOfStock.length} of ${products.length} products look sold out`);
-
-  const payload = { updated: new Date().toISOString(), outOfStock };
+  const payload = { updated: new Date().toISOString(), outOfStock, soldOutIds, prices };
 
   try {
     const pushed = await pushStockFile(process.env.GITHUB_TOKEN, payload);
@@ -281,4 +325,4 @@ async function runStockSync() {
   }
 }
 
-module.exports = { runStockSync, normalizeTitle, readListingsCsv, mainImageId };
+module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId };

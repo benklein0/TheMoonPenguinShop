@@ -1,6 +1,7 @@
 {
-  "updated": "2026-12-08T06:30:04.485Z",
+  "updated": "2026-12-08T13:30:04.549Z",
   "outOfStock": [
+    "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "7-day-pill-organizer-with-silver-rabbit-on-red-resin-stainle",
     "bunny-pill-box-black-resin-brass-rabbit-medicine-organizer",
     "snake-bag-hook-gold-foldable-purse-hanger-with-serpent-on-bl",
@@ -153,6 +154,7 @@
     "handmade-blue-flower-cufflinks-silver-blossom-resin-15mm"
   ],
   "soldOutIds": [
+    2,
     7,
     9,
     10,
@@ -306,7 +308,6 @@
   ],
   "prices": {
     "1": 36,
-    "2": 25,
     "3": 36,
     "4": 36,
     "5": 25,

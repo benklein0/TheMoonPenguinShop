@@ -1,6 +1,7 @@
 {
-  "updated": "2026-12-09T16:30:04.248Z",
+  "updated": "2026-12-09T17:30:03.933Z",
   "outOfStock": [
+    "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "cupid-bag-hook-gold-foldable-purse-hanger-with-cherub-on-red",
     "7-day-pill-organizer-with-silver-rabbit-on-red-resin-stainle",
     "large-moon-pill-box-handpainted-navy-blue-resin-on-silver-3-",
@@ -15,6 +16,7 @@
     "bunny-rabbit-7-day-pill-organizer-steel-case-with-pink-resin",
     "pink-elephant-pill-box-blue-7-day-travel-medicine-organizer-",
     "brass-lion-pill-box-black-resin-case-gift-for-leo",
+    "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "running-rabbit-pill-box-pink-resin-stainless-steel-bunny-med",
     "owl-pill-case-gold-storage-box-with-navy-blue-resin-inlay",
@@ -41,6 +43,7 @@
     "mermaid-pill-box-turquoise-resin-inlay-on-aniqued-bronze-4-c",
     "brass-unicorn-pill-box-white-resin-vitamin-storage-case",
     "silver-butterfly-pill-box-black-resin-medicine-storage-case",
+    "dragonfly-bag-hook-gold-foldable-purse-hanger-with-brass-cha",
     "dragonfly-bag-hook-gold-foldable-purse-hanger-with-brass-cha",
     "metal-pill-case-with-music-note-on-black-resin-treble-clef",
     "butterfly-pill-case-gold-7-day-medicine-organizer-with-black",
@@ -150,6 +153,7 @@
     "handmade-blue-flower-cufflinks-silver-blossom-resin-15mm"
   ],
   "soldOutIds": [
+    2,
     5,
     7,
     8,
@@ -165,6 +169,7 @@
     20,
     21,
     23,
+    25,
     27,
     29,
     31,
@@ -190,6 +195,7 @@
     60,
     61,
     62,
+    64,
     65,
     67,
     70,
@@ -300,7 +306,6 @@
   ],
   "prices": {
     "1": 36,
-    "2": 25,
     "3": 36,
     "4": 36,
     "6": 36,
@@ -308,7 +313,6 @@
     "15": 50,
     "22": 36,
     "24": 50,
-    "25": 25,
     "26": 36,
     "28": 36,
     "30": 36,
@@ -322,7 +326,6 @@
     "57": 50,
     "59": 50,
     "63": 36,
-    "64": 25,
     "66": 50,
     "68": 34,
     "69": 34,

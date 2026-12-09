@@ -11,12 +11,11 @@
 //   PINTEREST_CLIENT_ID      - the app's App ID
 //   PINTEREST_CLIENT_SECRET  - the app's App secret key
 //   PINTEREST_BOARD_ID       - the board to pin to
-//   PINTEREST_ACCESS_TOKEN   - seed value, only used the very first run
-//   PINTEREST_REFRESH_TOKEN  - seed value, only used the very first run
+//   PINTEREST_ACCESS_TOKEN   - seed value
+//   PINTEREST_REFRESH_TOKEN  - seed value
 // After the first successful run, the live tokens are read from/written to
-// data/pinterest_token.json instead of these env vars, so a manually
-// refreshed env var afterwards would have no effect until that file is
-// cleared.
+// data/pinterest_token.json. Changing either env var in Railway replaces
+// the saved tokens on the next run.
 
 const axios = require('axios');
 const { siteUrl } = require('./links');
@@ -39,6 +38,7 @@ function envSeed() {
     // ~25 days; it will be rejected after ~30 and logged clearly.
     expires_at: refresh ? 0 : Date.now() + 25 * 24 * 3600 * 1000,
     seed_access: process.env.PINTEREST_ACCESS_TOKEN || null,
+    seed_refresh: refresh,
   };
 }
 
@@ -48,9 +48,14 @@ function loadTokens() {
     // If PINTEREST_ACCESS_TOKEN in Railway was changed since the saved file
     // was written, the new env token wins (this is how a dead token gets
     // replaced without having to delete the file by hand).
+    // Same for PINTEREST_REFRESH_TOKEN (files written before seed_refresh
+    // existed are left alone for that check).
     const envToken = process.env.PINTEREST_ACCESS_TOKEN;
-    if (envToken && saved.seed_access !== envToken) {
-      console.log('🔑 New PINTEREST_ACCESS_TOKEN detected, replacing saved Pinterest tokens');
+    const envRefresh = process.env.PINTEREST_REFRESH_TOKEN;
+    const accessChanged = envToken && saved.seed_access !== envToken;
+    const refreshChanged = envRefresh && 'seed_refresh' in saved && saved.seed_refresh !== envRefresh;
+    if (accessChanged || refreshChanged) {
+      console.log('🔑 New Pinterest token in env vars detected, replacing saved Pinterest tokens');
       return envSeed();
     }
     return saved;
@@ -61,7 +66,11 @@ function loadTokens() {
 function saveTokens(tokens) {
   const dir = path.dirname(TOKEN_FILE);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(TOKEN_FILE, JSON.stringify({ ...tokens, seed_access: process.env.PINTEREST_ACCESS_TOKEN || null }, null, 2));
+  fs.writeFileSync(TOKEN_FILE, JSON.stringify({
+    ...tokens,
+    seed_access: process.env.PINTEREST_ACCESS_TOKEN || null,
+    seed_refresh: process.env.PINTEREST_REFRESH_TOKEN || null,
+  }, null, 2));
 }
 
 async function refreshAccessToken(refreshToken) {
@@ -106,7 +115,14 @@ async function getValidAccessToken() {
   if (needsRefresh && tokens.access_token && !tokens.refresh_token) {
     console.warn('⚠️  Pinterest access token is past its expected expiry and there is no refresh token; trying it anyway');
   } else if (needsRefresh) {
-    tokens = await refreshAccessToken(tokens.refresh_token);
+    try {
+      tokens = await refreshAccessToken(tokens.refresh_token);
+    } catch (err) {
+      // A stale refresh token shouldn't block a freshly pasted access token:
+      // try the access token anyway and let createPin's 401 handling report it.
+      if (!tokens.access_token) throw err;
+      console.warn('⚠️  Pinterest token refresh failed, trying the current access token anyway:', err.response ? JSON.stringify(err.response.data) : err.message);
+    }
   }
   return tokens.access_token;
 }

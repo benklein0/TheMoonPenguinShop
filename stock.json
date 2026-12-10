@@ -1,7 +1,6 @@
 {
-  "updated": "2026-12-10T14:30:04.131Z",
+  "updated": "2026-12-10T15:30:05.096Z",
   "outOfStock": [
-    "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "cupid-bag-hook-gold-foldable-purse-hanger-with-cherub-on-red",
     "7-day-pill-organizer-with-silver-rabbit-on-red-resin-stainle",
@@ -17,7 +16,6 @@
     "bunny-rabbit-7-day-pill-organizer-steel-case-with-pink-resin",
     "pink-elephant-pill-box-blue-7-day-travel-medicine-organizer-",
     "brass-lion-pill-box-black-resin-case-gift-for-leo",
-    "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "running-rabbit-pill-box-pink-resin-stainless-steel-bunny-med",
     "owl-pill-case-gold-storage-box-with-navy-blue-resin-inlay",
@@ -161,7 +159,6 @@
     "handmade-blue-flower-cufflinks-silver-blossom-resin-15mm"
   ],
   "soldOutIds": [
-    2,
     4,
     5,
     7,
@@ -177,7 +174,6 @@
     19,
     20,
     21,
-    23,
     25,
     27,
     29,
@@ -322,11 +318,13 @@
   ],
   "prices": {
     "1": 36,
+    "2": 25,
     "3": 36,
     "6": 36,
     "11": 38,
     "15": 50,
     "22": 36,
+    "23": 25,
     "24": 50,
     "26": 36,
     "28": 36,

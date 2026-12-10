@@ -142,6 +142,37 @@ Return ONLY the script text.`;
   return script;
 }
 
+// ElevenLabs alignment is per character; fold it into words with start/end
+// times in seconds.
+function wordsFromAlignment(al) {
+  if (!al || !Array.isArray(al.characters)) return [];
+  const words = [];
+  let cur = null;
+  al.characters.forEach((ch, i) => {
+    const start = al.character_start_times_seconds[i];
+    const end = al.character_end_times_seconds[i];
+    if (/\s/.test(ch)) { if (cur) { words.push(cur); cur = null; } return; }
+    if (!cur) cur = { text: '', start, end };
+    cur.text += ch;
+    cur.end = end;
+  });
+  if (cur) words.push(cur);
+  return words;
+}
+
+// Errors come back as raw bytes or JSON; surface the real reason
+// (invalid voice_id, quota_exceeded, ...) in the logs.
+function elevenError(err) {
+  if (!err.response) return err.message;
+  let detail = err.response.data;
+  try {
+    if (Buffer.isBuffer(detail) || detail instanceof ArrayBuffer) detail = Buffer.from(detail).toString('utf8');
+    if (typeof detail === 'string') detail = JSON.parse(detail);
+  } catch { /* keep raw text */ }
+  const msg = detail?.detail?.message || detail?.detail?.status || (typeof detail === 'string' ? detail : JSON.stringify(detail));
+  return `ElevenLabs ${err.response.status}: ${msg}`;
+}
+
 async function generateVoiceover(script) {
   console.log('🎙️  Generating voiceover with ElevenLabs...');
 
@@ -154,50 +185,45 @@ async function generateVoiceover(script) {
   const style = lastTone ? lastTone.style : 0.3;
   const stability = 0.4 + Math.random() * 0.2; // 0.40-0.60
 
+  const body = {
+    text: script,
+    model_id: 'eleven_multilingual_v2',
+    voice_settings: { stability, similarity_boost: 0.75, style, use_speaker_boost: true },
+  };
+  const headers = { 'xi-api-key': ELEVENLABS_API_KEY, 'Content-Type': 'application/json' };
+
+  if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const audioPath = path.join(OUTPUT_DIR, 'voiceover.mp3');
+  const wordsPath = `${audioPath}.words.json`;
+  if (fs.existsSync(wordsPath)) fs.unlinkSync(wordsPath);
+
+  // Preferred: the with-timestamps endpoint, which also says when each
+  // character is spoken -- used to sync on-screen captions to the voice.
+  try {
+    const res = await axios.post(
+      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/with-timestamps`,
+      body, { headers, timeout: 45000 }
+    );
+    fs.writeFileSync(audioPath, Buffer.from(res.data.audio_base64, 'base64'));
+    const words = wordsFromAlignment(res.data.alignment || res.data.normalized_alignment);
+    if (words.length) fs.writeFileSync(wordsPath, JSON.stringify(words));
+    console.log(`✅ Voiceover generated (${words.length} timed words for captions)`);
+    return audioPath;
+  } catch (err) {
+    console.warn(`⚠️  Timed voiceover failed (${elevenError(err)}), retrying without timings`);
+  }
+
   let response;
   try {
     response = await axios.post(
       `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`,
-      {
-        text: script,
-        model_id: 'eleven_multilingual_v2',
-        voice_settings: {
-          stability,
-          similarity_boost: 0.75,
-          style,
-          use_speaker_boost: true,
-        },
-      },
-      {
-        headers: {
-          'xi-api-key': ELEVENLABS_API_KEY,
-          'Content-Type': 'application/json',
-          'Accept': 'audio/mpeg',
-        },
-        responseType: 'arraybuffer',
-        timeout: 30000,
-      }
+      body,
+      { headers: { ...headers, Accept: 'audio/mpeg' }, responseType: 'arraybuffer', timeout: 30000 }
     );
   } catch (err) {
-    // With responseType: 'arraybuffer', axios hands back the error body as
-    // raw bytes too -- decode it so the real reason (invalid voice_id,
-    // quota_exceeded, etc.) shows up in the logs.
-    if (err.response && err.response.data) {
-      let detail;
-      try {
-        detail = Buffer.from(err.response.data).toString('utf8');
-        const parsed = JSON.parse(detail);
-        detail = parsed?.detail?.message || parsed?.detail?.status || detail;
-      } catch (parseErr) {
-        // detail stays as the raw decoded text if it wasn't JSON
-      }
-      throw new Error(`ElevenLabs ${err.response.status}: ${detail}`);
-    }
-    throw err;
+    throw new Error(elevenError(err));
   }
 
-  if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const audioPath = path.join(OUTPUT_DIR, 'voiceover.mp3');
   fs.writeFileSync(audioPath, Buffer.from(response.data));
   console.log('✅ Voiceover generated');
   return audioPath;

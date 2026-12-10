@@ -4,8 +4,10 @@ const cron = require('node-cron');
 const { getNextListing, markAsPosted } = require('./rss');
 const { generateCaption } = require('./caption');
 const { generateVoiceoverScript, generateVoiceover } = require('./voiceover');
-const { createReel, createVoiceoverReel, cleanup } = require('./video');
-const { uploadReel, checkTrendingAudio } = require('./instagram');
+const { createReel, createVoiceoverReel, createClipReel, cleanup } = require('./video');
+const { uploadReel, checkTrendingAudio, uploadToCloudinary, deleteFromCloudinary } = require('./instagram');
+const { postFacebookReel, facebookEnabled } = require('./facebook');
+const { getProductClip } = require('./etsyVideos');
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
@@ -76,24 +78,63 @@ async function runPipeline() {
     const caption = await generateCaption(listing);
     console.log('\n📝 Caption preview:\n', caption.substring(0, 150) + '...\n');
 
-    if (reelType === 'voiceover' && process.env.ELEVENLABS_API_KEY) {
-      // Voiceover ad reel — fall back to standard if it fails
-      try {
-        const script = await generateVoiceoverScript(listing);
-        const voiceoverPath = await generateVoiceover(script);
-        videoPath = await createVoiceoverReel(listing, voiceoverPath);
-      } catch (voErr) {
-        console.warn('⚠️  Voiceover failed, falling back to standard reel:', voErr.message);
+    // Prefer real footage of the piece (the Etsy listing video). Those reels
+    // always get a voiceover with synced captions when ElevenLabs is set up.
+    // Listings without a video keep the photo reels, alternating standard
+    // and voiceover as before.
+    let audioMode;
+    const clipPath = await getProductClip(listing);
+    if (clipPath) {
+      let voiceoverPath = null;
+      let script = '';
+      if (process.env.ELEVENLABS_API_KEY) {
+        try {
+          script = await generateVoiceoverScript(listing);
+          voiceoverPath = await generateVoiceover(script);
+        } catch (voErr) {
+          console.warn('⚠️  Voiceover failed, making a text + music video reel instead:', voErr.message);
+        }
+      }
+      videoPath = await createClipReel(listing, clipPath, { voiceoverPath, script });
+      audioMode = voiceoverPath ? 'under' : 'replace';
+    } else {
+      if (reelType === 'voiceover' && process.env.ELEVENLABS_API_KEY) {
+        // Voiceover ad reel — fall back to standard if it fails
+        try {
+          const script = await generateVoiceoverScript(listing);
+          const voiceoverPath = await generateVoiceover(script);
+          videoPath = await createVoiceoverReel(listing, voiceoverPath);
+        } catch (voErr) {
+          console.warn('⚠️  Voiceover failed, falling back to standard reel:', voErr.message);
+          videoPath = await createReel(listing);
+        }
+      } else {
+        // Standard text overlay reel
         videoPath = await createReel(listing);
       }
-    } else {
-      // Standard text overlay reel
-      videoPath = await createReel(listing);
+      audioMode = reelType === 'standard' ? 'replace' : 'under';
+      setNextReelType(reelType);
     }
 
-    // Standard reels: trending song replaces the baked-in music.
-    // Voiceover reels: trending song plays quietly underneath the narration.
-    await uploadReel(videoPath, caption, { audioMode: reelType === 'standard' ? 'replace' : 'under' });
+    // Upload once; Instagram and Facebook both fetch the same URL.
+    const upload = await uploadToCloudinary(videoPath);
+    try {
+      // Standard reels: trending song replaces the baked-in music.
+      // Voiceover reels: trending song plays quietly underneath the narration.
+      await uploadReel(videoPath, caption, { audioMode, publicUrl: upload.publicUrl });
+
+      // Facebook only after Instagram succeeds, so a retry of a failed
+      // Instagram post can't double-post to Facebook.
+      if (facebookEnabled()) {
+        try {
+          await postFacebookReel(upload.publicUrl, caption);
+        } catch (fbErr) {
+          console.warn(`⚠️  ${fbErr.message} (non-fatal)`);
+        }
+      }
+    } finally {
+      await deleteFromCloudinary(upload.publicId);
+    }
 
     // Post to Pinterest if configured
     if ((process.env.PINTEREST_ACCESS_TOKEN || process.env.PINTEREST_REFRESH_TOKEN) && process.env.PINTEREST_BOARD_ID) {
@@ -105,8 +146,7 @@ async function runPipeline() {
     }
 
     markAsPosted(listing.id);
-    setNextReelType(reelType);
-    console.log(`\n🎉 Successfully posted: ${listing.title} (${reelType} reel)`);
+    console.log(`\n🎉 Successfully posted: ${listing.title} (${clipPath ? 'product video' : reelType} reel)`);
 
   } catch (err) {
     console.error('\n❌ Pipeline error:', err.message);

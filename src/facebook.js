@@ -1,0 +1,81 @@
+// src/facebook.js
+// Posts the same Reel to the Facebook Page, via the Page Reels API:
+//   1. start an upload session  (POST /{page-id}/video_reels upload_phase=start)
+//   2. hand Facebook the public video URL (rupload.facebook.com, file_url header)
+//   3. publish                  (POST /{page-id}/video_reels upload_phase=finish)
+//
+// Needs FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN (a *Page* token, the same one the
+// trending-audio lookup uses) with pages_manage_posts, pages_read_engagement
+// and pages_show_list. Set POST_TO_FACEBOOK=false to turn it off.
+
+const axios = require('axios');
+const { siteUrl } = require('./links');
+
+const API_VERSION = 'v25.0';
+const GRAPH = `https://graph.facebook.com/${API_VERSION}`;
+const RUPLOAD = `https://rupload.facebook.com/video-upload/${API_VERSION}`;
+
+function facebookEnabled() {
+  return process.env.POST_TO_FACEBOOK !== 'false' && Boolean(process.env.FB_PAGE_ID && process.env.FB_PAGE_ACCESS_TOKEN);
+}
+
+// Facebook descriptions can hold a real clickable link, so point the
+// Instagram-only "link in bio" wording at a link added at the end.
+function facebookCaption(caption) {
+  const text = caption.replace(/link in (our |the )?bio/gi, 'link below').trim();
+  return `${text}\n\n🛒 ${siteUrl('facebook')}`;
+}
+
+function fbError(err) {
+  const e = err.response?.data?.error;
+  if (!e) return err.message;
+  const hint = e.code === 200 || e.code === 10 || /permission/i.test(e.message)
+    ? ' -- the Page token needs pages_manage_posts, pages_read_engagement and pages_show_list'
+    : e.code === 190 ? ' -- FB_PAGE_ACCESS_TOKEN has expired, generate a new Page token' : '';
+  return `${e.message} (code ${e.code}${e.error_subcode ? `/${e.error_subcode}` : ''})${hint}`;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function postFacebookReel(publicUrl, caption) {
+  const pageId = process.env.FB_PAGE_ID;
+  const token = process.env.FB_PAGE_ACCESS_TOKEN;
+  try {
+    console.log('📘 Posting Reel to Facebook Page...');
+    const start = await axios.post(`${GRAPH}/${pageId}/video_reels`, null, {
+      params: { upload_phase: 'start', access_token: token },
+    });
+    const videoId = start.data.video_id;
+
+    await axios.post(`${RUPLOAD}/${videoId}`, null, {
+      headers: { Authorization: `OAuth ${token}`, file_url: publicUrl },
+      timeout: 120000,
+    });
+
+    // Facebook fetches the file in the background; wait until it has it.
+    for (let i = 0; i < 18; i++) {
+      const st = await axios.get(`${GRAPH}/${videoId}`, { params: { fields: 'status', access_token: token } });
+      const upload = st.data.status?.uploading_phase?.status;
+      if (upload === 'complete') break;
+      if (upload === 'error') throw new Error(`Facebook could not fetch the video: ${JSON.stringify(st.data.status)}`);
+      await sleep(5000);
+    }
+
+    const finish = await axios.post(`${GRAPH}/${pageId}/video_reels`, null, {
+      params: {
+        upload_phase: 'finish',
+        video_id: videoId,
+        video_state: 'PUBLISHED',
+        description: facebookCaption(caption),
+        access_token: token,
+      },
+    });
+    if (!finish.data.success) throw new Error(`publish returned ${JSON.stringify(finish.data)}`);
+    console.log(`✅ Facebook Reel published! Video ID: ${videoId}`);
+    return videoId;
+  } catch (err) {
+    throw new Error(`Facebook Reel failed: ${fbError(err)}`);
+  }
+}
+
+module.exports = { postFacebookReel, facebookEnabled, facebookCaption };

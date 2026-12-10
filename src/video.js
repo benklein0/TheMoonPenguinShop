@@ -246,12 +246,19 @@ function motionFilter(look, duration) {
 // drawtext reading from a file avoids all the quote/colon escaping pitfalls
 // (product titles with apostrophes used to be a problem).
 let textFileCounter = 0;
-function drawText(font, text, { size, color, y, start = 0, fade = 0.5, x = '(w-text_w)/2', shadow = true }) {
+function drawText(font, text, { size, color, y, start = 0, fade = 0.5, x = '(w-text_w)/2', shadow = true, end = null, border = 0 }) {
   const file = path.join(OUTPUT_DIR, `txt_${textFileCounter++}.txt`);
   fs.writeFileSync(file, text);
-  const alpha = start > 0 ? `:alpha='if(lt(t,${start}),0,min(1,(t-${start})/${fade}))'` : '';
+  let alpha = '';
+  if (end != null) {
+    // fade in at `start`, fade out ending at `end`
+    alpha = `:alpha='if(lt(t,${start}),0,if(gt(t,${end}),0,min(1,min((t-${start})/${fade},(${end}-t)/${fade}))))':enable='between(t,${start},${end})'`;
+  } else if (start > 0) {
+    alpha = `:alpha='if(lt(t,${start}),0,min(1,(t-${start})/${fade}))'`;
+  }
   const sh = shadow ? ':shadowcolor=black@0.45:shadowx=2:shadowy=2' : '';
-  return `drawtext=fontfile='${font}':textfile='${file}':fontcolor=${color}:fontsize=${size}:x=${x}:y=${y}${alpha}${sh}`;
+  const bd = border ? `:borderw=${border}:bordercolor=black@0.85` : '';
+  return `drawtext=fontfile='${font}':textfile='${file}':expansion=none:fontcolor=${color}:fontsize=${size}:x=${x}:y=${y}${alpha}${sh}${bd}`;
 }
 
 function textFilters(font, look, listing, { voiceover = false } = {}) {
@@ -372,6 +379,145 @@ async function createVoiceoverReel(listing, voiceoverPath) {
   return render(listing, { voiceoverPath });
 }
 
+// ---------- product-video reels ----------
+// Real footage of the piece being handled (from the Etsy listing video),
+// full screen, with:
+//   - shop handle + a short hook at the top
+//   - big captions that follow the voiceover word by word
+//   - product name + price at the bottom
+//   - "link in bio" once the voice has finished
+
+const CAPTION_FONT = path.join(__dirname, '..', 'assets', 'fonts', 'Montserrat-ExtraBold.ttf');
+const CAPTION_Y = 1300; // below the product, which these clips keep centered
+
+function probe(file) {
+  const out = execSync(`ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of json "${file}"`).toString();
+  const j = JSON.parse(out);
+  return { w: j.streams[0].width, h: j.streams[0].height, duration: parseFloat(j.format.duration) };
+}
+
+function audioDuration(file) {
+  return parseFloat(execSync(`ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${file}"`).toString().trim());
+}
+
+// Words with timings -> short on-screen phrases (at most ~18 characters,
+// broken at punctuation) with start/end times.
+function captionChunks(words, totalEnd) {
+  const chunks = [];
+  let cur = [];
+  const flush = () => { if (cur.length) chunks.push(cur); cur = []; };
+  for (const w of words) {
+    const text = [...cur.map(c => c.text), w.text].join(' ');
+    if (cur.length && (text.length > 18 || cur.length >= 4)) flush();
+    cur.push(w);
+    if (/[.,!?;:]$/.test(w.text)) flush();
+  }
+  flush();
+  return chunks.map((c, i) => {
+    const start = c[0].start;
+    const next = chunks[i + 1];
+    const end = next ? next[0].start : Math.min(totalEnd, c[c.length - 1].end + 0.4);
+    return { text: c.map(x => x.text).join(' ').replace(/[,;:]$/, ''), start, end };
+  });
+}
+
+// No word timings (fallback voiceover endpoint): spread the script's words
+// over the audio in proportion to their length.
+function estimateWords(script, voDur) {
+  const parts = script.split(/\s+/).filter(Boolean);
+  const total = parts.reduce((n, p) => n + p.length + 1, 0);
+  let t = 0.1;
+  const span = voDur - 0.2;
+  return parts.map(p => {
+    const d = ((p.length + 1) / total) * span;
+    const w = { text: p, start: t, end: t + d };
+    t += d;
+    return w;
+  });
+}
+
+async function buildClipOverlay() {
+  const overlayPath = path.join(OUTPUT_DIR, 'clip_overlay.png');
+  const svg = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0.55"/><stop offset="100%" stop-color="black" stop-opacity="0"/></linearGradient>
+      <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="black" stop-opacity="0"/><stop offset="35%" stop-color="black" stop-opacity="0.55"/><stop offset="100%" stop-color="black" stop-opacity="0.85"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="${W}" height="300" fill="url(#t)"/>
+    <rect x="0" y="${H - 800}" width="${W}" height="800" fill="url(#b)"/>
+  </svg>`;
+  await sharp(Buffer.from(svg)).png().toFile(overlayPath);
+  return overlayPath;
+}
+
+async function createClipReel(listing, clipPath, { voiceoverPath = null, script = '' } = {}) {
+  ensureDirs();
+  const font = await ensureFont();
+  const clip = probe(clipPath);
+  const hook = pickFresh(HOOKS, readState('recent_looks', []).slice(-3).map(r => r.hook));
+  const cta = pick(CTAS);
+
+  let duration, words = [], voDur = 0;
+  if (voiceoverPath) {
+    voDur = audioDuration(voiceoverPath);
+    duration = Math.max(8, Math.ceil((voDur + 1.5) * 10) / 10);
+    const wordsFile = `${voiceoverPath}.words.json`;
+    words = fs.existsSync(wordsFile) ? JSON.parse(fs.readFileSync(wordsFile, 'utf8')) : estimateWords(script, voDur);
+  } else {
+    duration = pick([10, 11, 12, 13]);
+  }
+
+  // Short clips are slowed a little (never below 0.8x) and then looped.
+  const speed = clip.duration < duration ? Math.max(0.8, clip.duration / duration) : 1;
+  const aspect = clip.w / clip.h;
+  const frame = aspect > 0.5 && aspect < 0.62
+    ? `[0:v]setpts=PTS/${speed.toFixed(3)},fps=${FPS},scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},setsar=1[mv]`
+    // Not vertical: whole clip in the middle over a blurred copy of itself.
+    : `[0:v]setpts=PTS/${speed.toFixed(3)},fps=${FPS},split[a][b];[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=30:5,eq=brightness=-0.12[bg];[b]scale=${W}:${H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[mv]`;
+
+  const text = [
+    drawText(font, '@themoonpenguinshop', { size: 42, color: 'white', y: 95 }),
+    drawText(CAPTION_FONT, hook.toUpperCase(), { size: 40, color: 'white', y: 165, start: 0.2, end: 3.2, fade: 0.3 }),
+  ];
+
+  const ctaStart = voiceoverPath ? Math.max(voDur + 0.1, duration - 2.5) : duration - 3;
+  for (const c of captionChunks(words, ctaStart)) {
+    text.push(drawText(CAPTION_FONT, c.text, { size: 68, color: 'white', y: CAPTION_Y, start: Math.max(0.01, c.start), end: c.end, fade: 0.08, shadow: false, border: 7 }));
+  }
+  text.push(drawText(CAPTION_FONT, cta, { size: 58, color: '#ffe9a8', y: CAPTION_Y, start: ctaStart, end: duration + 1, fade: 0.25, shadow: false, border: 7 }));
+
+  const lines = wrapTitle(listing.title, 24).slice(0, 2);
+  const lh = 68;
+  const titleTop = 1480 - (lines.length - 1) * lh;
+  lines.forEach((line, i) => text.push(drawText(font, line, { size: 58, color: 'white', y: titleTop + i * lh, start: 0.4 + i * 0.15 })));
+  if (listing.price) text.push(drawText(font, listing.price, { size: 46, color: 'white@0.9', y: titleTop + lines.length * lh + 14, start: 0.9 }));
+
+  const overlayPath = await buildClipOverlay();
+  const musicPath = getRandomTrack();
+  const audio = voiceoverPath
+    ? `[2:a]volume=${VOICEOVER_MUSIC_VOLUME}[music];[3:a]volume=1.0[vo];[music][vo]amix=inputs=2:duration=first,aformat=channel_layouts=stereo:sample_rates=44100[aout]`
+    : `[2:a]volume=${MUSIC_VOLUME},afade=t=out:st=${duration - 1.5}:d=1.5,aformat=channel_layouts=stereo:sample_rates=44100[aout]`;
+
+  const outputPath = path.join(OUTPUT_DIR, `reel_clip_${Date.now()}.mp4`);
+  const args = [
+    '-stream_loop', '-1', '-i', clipPath,
+    '-loop', '1', '-i', overlayPath,
+    '-t', String(duration), '-i', musicPath,
+    ...(voiceoverPath ? ['-i', voiceoverPath] : []),
+    '-filter_complex', [frame, `[mv][1:v]overlay=0:0,${text.join(',')},format=yuv420p[vout]`, audio].join(';'),
+    '-map', '[vout]', '-map', '[aout]',
+    '-t', String(duration), '-r', String(FPS),
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+    '-c:a', 'aac', '-b:a', '192k',
+    '-movflags', '+faststart',
+    outputPath,
+  ];
+  console.log(`🎬 Rendering ${duration}s product-video reel (${voiceoverPath ? 'voiceover + captions' : 'text + music'}, clip ${clip.duration.toFixed(1)}s at ${speed.toFixed(2)}x) for: ${listing.title}`);
+  await runFfmpeg(args);
+  console.log(`✅ Reel created: ${outputPath}`);
+  return outputPath;
+}
+
 function cleanup(videoPath) {
   try {
     const files = [
@@ -381,6 +527,9 @@ function cleanup(videoPath) {
       path.join(OUTPUT_DIR, 'base.png'),
       path.join(OUTPUT_DIR, 'product_raw.jpg'),
       path.join(OUTPUT_DIR, 'voiceover.mp3'),
+      path.join(OUTPUT_DIR, 'voiceover.mp3.words.json'),
+      path.join(OUTPUT_DIR, 'clip_overlay.png'),
+      path.join(OUTPUT_DIR, 'product_clip.mp4'),
       ...fs.readdirSync(OUTPUT_DIR).filter(f => /^txt_\d+\.txt$/.test(f)).map(f => path.join(OUTPUT_DIR, f)),
     ];
     files.forEach(f => { if (f && fs.existsSync(f)) fs.unlinkSync(f); });
@@ -389,4 +538,4 @@ function cleanup(videoPath) {
   }
 }
 
-module.exports = { createReel, createVoiceoverReel, cleanup, LAYOUTS, MOTIONS };
+module.exports = { createReel, createVoiceoverReel, createClipReel, cleanup, LAYOUTS, MOTIONS };

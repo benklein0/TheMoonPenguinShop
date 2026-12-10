@@ -6,8 +6,26 @@ Automatically posts TheMoonPenguinShop Etsy listings to Instagram Reels.
 
 1. Polls the Etsy RSS feed for new listings
 2. Generates a caption + hashtags using Claude AI
-3. Composes a 9:16 Reel (product image + text overlay + background music)
-4. Posts to Instagram via the Graph API
+3. Composes a 9:16 Reel:
+   - **Listings with a video:** the real product footage (your own clip from
+     `videos/own/<listing_id>.mp4` if there is one, otherwise the Etsy listing
+     video), with an AI voiceover, captions that follow the voice, the product
+     name and price, and "link in bio" at the end
+   - **Listings without a video:** the product photo with motion, text and music
+4. Posts to Instagram (Reel + Story) and the Facebook Page (Reel), then Pinterest
+
+### Facebook
+
+Needs `FB_PAGE_ID` and `FB_PAGE_ACCESS_TOKEN` (a Page token with
+`pages_manage_posts`, `pages_read_engagement`, `pages_show_list`). Set
+`POST_TO_FACEBOOK=false` to turn it off. Facebook captions swap "link in bio"
+for a real link to the website.
+
+### Product videos
+
+Etsy listing videos are fetched with `ETSY_API_KEY` / `ETSY_SHARED_SECRET`.
+To use your own footage for a product, add it as `videos/own/<listing_id>.mp4`
+(the number in the Etsy listing URL) and commit it.
 
 Posts run at **10:00 AM, 2:00 PM, and 6:00 PM EST**, max 3 per day.
 

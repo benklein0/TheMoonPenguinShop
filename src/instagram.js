@@ -279,9 +279,12 @@ async function publishReel(publicUrl, caption, audio) {
 // audioMode: 'replace' (trending song only, for standard reels),
 //            'under'   (trending song quietly under the voiceover), or
 //            'none'.
-async function uploadReel(videoPath, caption, { audioMode = 'none' } = {}) {
+// Pass publicUrl when the video is already on Cloudinary (the pipeline
+// uploads once and shares the URL with Facebook); the caller then owns the
+// cleanup.
+async function uploadReel(videoPath, caption, { audioMode = 'none', publicUrl: givenUrl = null } = {}) {
   // 1. Upload to Cloudinary to get a public URL (shared by Reel + Story)
-  const { publicUrl, publicId } = await uploadToCloudinary(videoPath);
+  const { publicUrl, publicId } = givenUrl ? { publicUrl: givenUrl, publicId: null } : await uploadToCloudinary(videoPath);
 
   let audio = null;
   if (audioMode !== 'none' && process.env.USE_TRENDING_AUDIO !== 'false') {
@@ -315,8 +318,8 @@ async function uploadReel(videoPath, caption, { audioMode = 'none' } = {}) {
     return mediaId;
 
   } finally {
-    // Always clean up Cloudinary
-    await deleteFromCloudinary(publicId);
+    // Always clean up Cloudinary (unless the caller uploaded it)
+    if (publicId) await deleteFromCloudinary(publicId);
   }
 }
 
@@ -329,4 +332,4 @@ async function checkTrendingAudio() {
   console.log(track ? '🩺 Trending audio: OK' : '🩺 Trending audio: NOT available (see warning above)');
 }
 
-module.exports = { uploadReel, checkTrendingAudio };
+module.exports = { uploadReel, checkTrendingAudio, uploadToCloudinary, deleteFromCloudinary };

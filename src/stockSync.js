@@ -95,32 +95,68 @@ async function getShopId() {
   return cachedShopId;
 }
 
+// The API hands back titles HTML-escaped ("Resin &amp; Brass"), the CSV
+// export and products.json don't.
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+// Offset paging is only consistent if the sort order is. It isn't: many
+// listings share a created/updated timestamp (colour variants are made by
+// copying one listing), and Etsy orders ties differently from one request
+// to the next, so page 2 can repeat listings from page 1 while others fall
+// through the gap. Counting raw results hid that (duplicates made up the
+// numbers), and a different handful of products "sold out" every hour.
+// So: collect by listing_id, and if a pass comes up short, page through
+// again in other orders and merge until every listing has been seen.
+const LISTING_PASSES = [
+  { sort_on: 'created', sort_order: 'asc' },
+  { sort_on: 'created', sort_order: 'desc' },
+  { sort_on: 'updated', sort_order: 'asc' },
+  { sort_on: 'price', sort_order: 'asc' },
+  { sort_on: 'updated', sort_order: 'desc' },
+];
+
 // Every active listing's title, main photo ID and price, straight from Etsy.
 async function fetchActiveListings() {
   const shopId = await getShopId();
-  const listings = [];
-  let seen = 0;
+  const byId = new Map();
   let total = null;
-  for (let offset = 0; ; offset += 100) {
-    const res = await etsyGet(`/shops/${shopId}/listings`, {
-      state: 'active', limit: 100, offset, sort_on: 'created', sort_order: 'asc', includes: ['Images'],
-    });
-    total = res.data.count;
-    const page = res.data.results || [];
-    seen += page.length;
-    for (const l of page) {
-      if (l.state !== 'active' || l.quantity <= 0) continue;
-      const main = (l.images || []).slice().sort((a, b) => a.rank - b.rank)[0];
-      listings.push({
-        title: l.title,
-        mainImage: main ? String(main.listing_image_id) : null,
-        price: l.price ? l.price.amount / l.price.divisor : null,
-        currency: l.price ? l.price.currency_code : null,
+  let duplicates = 0;
+  let passes = 0;
+  for (const order of LISTING_PASSES) {
+    passes++;
+    for (let offset = 0; ; offset += 100) {
+      const res = await etsyGet(`/shops/${shopId}/listings`, {
+        state: 'active', limit: 100, offset, ...order, includes: ['Images'],
       });
+      total = res.data.count;
+      const page = res.data.results || [];
+      for (const l of page) {
+        if (byId.has(l.listing_id)) { duplicates++; continue; }
+        byId.set(l.listing_id, l);
+      }
+      if (page.length < 100 || offset + 100 >= total) break;
     }
-    if (page.length < 100 || seen >= total) break;
+    if (byId.size >= total) break;
   }
-  if (seen < total) throw new Error(`only received ${seen} of ${total} active listings`);
+  console.log(`📦 Etsy API: ${byId.size} of ${total} active listings in ${passes} pass(es), ${duplicates} repeated across pages`);
+  if (byId.size < total) throw new Error(`only received ${byId.size} of ${total} active listings`);
+
+  const listings = [];
+  for (const l of byId.values()) {
+    if (l.state !== 'active' || l.quantity <= 0) continue;
+    const main = (l.images || []).slice().sort((a, b) => a.rank - b.rank)[0];
+    listings.push({
+      title: decodeEntities(l.title),
+      mainImage: main ? String(main.listing_image_id) : null,
+      price: l.price ? l.price.amount / l.price.divisor : null,
+      currency: l.price ? l.price.currency_code : null,
+    });
+  }
   return listings;
 }
 
@@ -325,4 +361,4 @@ async function runStockSync() {
   }
 }
 
-module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId };
+module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId, fetchActiveListings, decodeEntities };

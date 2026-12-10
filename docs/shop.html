@@ -517,8 +517,24 @@ document.getElementById('btn-buy').addEventListener('click', async () => {
       })
     });
 
-    const { sessionId } = await response.json();
-    await stripe.redirectToCheckout({ sessionId });
+    const data = await response.json();
+    // 409: the checkout checked Etsy and this piece can't be sold right now.
+    if (response.status === 409 && data.error) {
+      if ((data.soldOut || []).map(String).includes(String(currentProduct.id))) {
+        currentProduct.inStock = false;
+        btn.disabled = true;
+        btn.textContent = 'Out of Stock';
+        const addBtn = document.getElementById('btn-add-cart');
+        addBtn.disabled = true;
+        addBtn.textContent = 'Out of Stock';
+      }
+      alert(data.error);
+      btn.style.display = 'block';
+      spinner.style.display = 'none';
+      return;
+    }
+    if (data.error) throw new Error(data.error);
+    await stripe.redirectToCheckout({ sessionId: data.sessionId });
   } catch (err) {
     console.error('Checkout error:', err);
     alert('Something went wrong. Please try purchasing on Etsy instead.');

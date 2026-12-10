@@ -224,6 +224,17 @@
         })
       });
       const data = await response.json();
+      // 409: the checkout checked Etsy and something can't be sold (sold out,
+      // not enough left, or stock couldn't be confirmed). Its message says which.
+      if (response.status === 409 && data.error) {
+        status.textContent = data.error;
+        (data.soldOut || []).forEach(id => {
+          const row = document.querySelector('.mps-cart-item[data-id="' + id + '"]');
+          if (row) row.classList.add('mps-sold-out');
+        });
+        btn.disabled = false;
+        return;
+      }
       if (data.error) throw new Error(data.error);
       await stripe.redirectToCheckout({ sessionId: data.sessionId });
     } catch (err) {
@@ -252,6 +263,7 @@
       '.mps-cart-item-title{font-size:0.85rem;margin-bottom:4px;line-height:1.3;color:var(--dark,#1a1612);}' +
       '.mps-cart-item-price{font-size:0.8rem;color:var(--gold,#c9a96e);margin-bottom:6px;}' +
       '.mps-cart-item-qty{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--mid,#5c4f3d);}' +
+      '.mps-cart-item.mps-sold-out{outline:2px solid #b3261e;outline-offset:2px;}' +
       '.mps-qty-btn{width:22px;height:22px;border:1px solid rgba(201,169,110,0.4);background:none;cursor:pointer;font-size:0.85rem;}' +
       '.mps-cart-remove{margin-left:auto;background:none;border:none;color:var(--muted,#9e8e7a);font-size:0.72rem;text-decoration:underline;cursor:pointer;}' +
       '.mps-cart-footer{padding:20px 24px 28px;border-top:1px solid rgba(201,169,110,0.25);}' +

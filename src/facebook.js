@@ -37,10 +37,24 @@ function fbError(err) {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// FB_PAGE_ACCESS_TOKEN may be a system-user or user token rather than the
+// Page's own token. Reels have to be posted with the Page token, so ask for
+// it; if the token already is the Page token (or the lookup fails), use it
+// as is.
+async function pageToken(pageId, token) {
+  try {
+    const res = await axios.get(`${GRAPH}/${pageId}`, { params: { fields: 'access_token', access_token: token }, timeout: 15000 });
+    if (res.data.access_token) return res.data.access_token;
+  } catch (e) {
+    console.warn(`⚠️  Could not get the Page's own token (${fbError(e)}), using FB_PAGE_ACCESS_TOKEN as is`);
+  }
+  return token;
+}
+
 async function postFacebookReel(publicUrl, caption) {
   const pageId = process.env.FB_PAGE_ID;
-  const token = process.env.FB_PAGE_ACCESS_TOKEN;
   try {
+    const token = await pageToken(pageId, process.env.FB_PAGE_ACCESS_TOKEN);
     console.log('📘 Posting Reel to Facebook Page...');
     const start = await axios.post(`${GRAPH}/${pageId}/video_reels`, null, {
       params: { upload_phase: 'start', access_token: token },

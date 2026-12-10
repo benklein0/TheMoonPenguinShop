@@ -8,6 +8,8 @@ const { createReel, createVoiceoverReel, createClipReel, cleanup } = require('./
 const { uploadReel, checkTrendingAudio, uploadToCloudinary, deleteFromCloudinary } = require('./instagram');
 const { postFacebookReel, facebookEnabled } = require('./facebook');
 const { getProductClip } = require('./etsyVideos');
+const { sendToTikTokInbox, tiktokEnabled } = require('./tiktok');
+const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff');
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
@@ -118,6 +120,7 @@ async function runPipeline() {
 
     // Upload once; Instagram and Facebook both fetch the same URL.
     const upload = await uploadToCloudinary(videoPath);
+    let keepUpload = false;
     try {
       // Standard reels: trending song replaces the baked-in music.
       // Voiceover reels: trending song plays quietly underneath the narration.
@@ -132,8 +135,30 @@ async function runPipeline() {
           console.warn(`⚠️  ${fbErr.message} (non-fatal)`);
         }
       }
+
+      // TikTok: drafts straight to the TikTok inbox when that's connected;
+      // otherwise (or if it fails) keep the uploaded video for you to save
+      // to your phone. Either way, email the caption.
+      if (handoffEnabled() || tiktokEnabled()) {
+        let inInbox = false;
+        if (tiktokEnabled()) {
+          try {
+            await sendToTikTokInbox(videoPath);
+            inInbox = true;
+          } catch (ttErr) {
+            console.warn(`⚠️  ${ttErr.message} (falling back to the video link)`);
+          }
+        }
+        if (!inInbox && handoffEnabled()) {
+          await keepForHandoff(upload.publicId);
+          keepUpload = true;
+        }
+        if (inInbox || keepUpload) {
+          await sendHandoff({ title: listing.title, videoUrl: upload.publicUrl, caption, inInbox });
+        }
+      }
     } finally {
-      await deleteFromCloudinary(upload.publicId);
+      if (!keepUpload) await deleteFromCloudinary(upload.publicId);
     }
 
     // Post to Pinterest if configured

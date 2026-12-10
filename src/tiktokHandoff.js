@@ -1,0 +1,81 @@
+// src/tiktokHandoff.js
+// Hands each reel to you for TikTok. After every post you get an email with
+// the TikTok caption and either:
+//   - "it's in your TikTok inbox" (when the TikTok drafts upload worked), or
+//   - a link to the video: open it on your phone, Share -> Save Video, then
+//     TikTok -> + -> pick it -> paste the caption.
+//
+// The linked video stays on Cloudinary for HANDOFF_DAYS, then is deleted.
+//
+// Email goes through Resend (resend.com, free tier): set RESEND_API_KEY and
+// NOTIFY_EMAIL (and RESEND_FROM_EMAIL once you've verified a domain there).
+// Without them the link and caption are only written to the logs.
+// TIKTOK_HANDOFF=false turns this off.
+
+const axios = require('axios');
+const { readState, writeState } = require('./state');
+const { deleteFromCloudinary } = require('./instagram');
+
+const HANDOFF_DAYS = 14;
+
+function handoffEnabled() {
+  return process.env.TIKTOK_HANDOFF !== 'false';
+}
+
+// Same caption as Instagram, kept under TikTok's 2,200-character limit.
+function tiktokCaption(caption) {
+  return caption.trim().slice(0, 2200);
+}
+
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Remember a Cloudinary upload we're keeping for you, and delete the ones
+// older than HANDOFF_DAYS.
+async function keepForHandoff(publicId) {
+  const kept = readState('tiktok_handoff', []);
+  const cutoff = Date.now() - HANDOFF_DAYS * 24 * 60 * 60 * 1000;
+  const stale = kept.filter(k => k.at < cutoff);
+  for (const k of stale) await deleteFromCloudinary(k.publicId);
+  writeState('tiktok_handoff', [...kept.filter(k => k.at >= cutoff), { publicId, at: Date.now() }]);
+}
+
+async function sendHandoff({ title, videoUrl, caption, inInbox }) {
+  const text = tiktokCaption(caption);
+  console.log(`🎵 TikTok handoff${inInbox ? ' (video is in the TikTok inbox)' : `: ${videoUrl}`}`);
+
+  const { RESEND_API_KEY, NOTIFY_EMAIL } = process.env;
+  if (!RESEND_API_KEY || !NOTIFY_EMAIL) {
+    console.log('   (set RESEND_API_KEY and NOTIFY_EMAIL to get this by email)');
+    return;
+  }
+
+  const steps = inInbox
+    ? `<ol>
+         <li>Open TikTok and tap the notification (or Inbox) for the new draft.</li>
+         <li>Paste the caption below, add a sound if you like, and post.</li>
+       </ol>`
+    : `<p><a href="${esc(videoUrl)}" style="font-size:18px;font-weight:bold">▶︎ Open the video</a></p>
+       <ol>
+         <li>On your phone, open the link above, tap <b>Share</b> → <b>Save Video</b>.</li>
+         <li>Open TikTok → <b>+</b> → pick the newest video.</li>
+         <li>Paste the caption below and post.</li>
+       </ol>
+       <p style="color:#888;font-size:12px">The link works for ${HANDOFF_DAYS} days.</p>`;
+
+  try {
+    await axios.post('https://api.resend.com/emails', {
+      from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
+      to: NOTIFY_EMAIL,
+      subject: `🎵 Ready for TikTok: ${title}`,
+      html: `<p>Today's reel is ready for TikTok${inInbox ? ' and waiting in your TikTok inbox' : ''}.</p>
+        ${steps}
+        <p><b>Caption</b> (press and hold to copy):</p>
+        <pre style="white-space:pre-wrap;font-family:inherit;background:#f5f0e8;padding:12px">${esc(text)}</pre>`,
+    }, { headers: { Authorization: `Bearer ${RESEND_API_KEY}` }, timeout: 20000 });
+    console.log('📧 TikTok handoff email sent');
+  } catch (err) {
+    console.warn('⚠️  TikTok handoff email failed (non-fatal):', err.response?.data?.message || err.message);
+  }
+}
+
+module.exports = { handoffEnabled, keepForHandoff, sendHandoff, tiktokCaption };

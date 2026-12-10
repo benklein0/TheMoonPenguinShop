@@ -21,6 +21,24 @@ Needs `FB_PAGE_ID` and `FB_PAGE_ACCESS_TOKEN` (a Page token with
 `POST_TO_FACEBOOK=false` to turn it off. Facebook captions swap "link in bio"
 for a real link to the website.
 
+### TikTok
+
+After each post you get an email with the TikTok caption, plus either:
+
+- **"It's in your TikTok inbox"**: once TikTok is connected, the reel is sent
+  there as a draft. Tap the notification in TikTok, paste the caption, post.
+- **A link to the video**: until then, or if the upload fails. Open it on your
+  phone → Share → Save Video → TikTok → + → pick it → paste the caption.
+  Links last 14 days.
+
+Email needs `RESEND_API_KEY` and `NOTIFY_EMAIL` (free at resend.com; until you
+verify a domain there, Resend only delivers to your own Resend account email).
+`TIKTOK_HANDOFF=false` turns the link + email off.
+
+To connect TikTok drafts, see the setup notes at the top of
+`scripts/tiktok-auth.js`, then run it once and add `TIKTOK_CLIENT_KEY`,
+`TIKTOK_CLIENT_SECRET` and `TIKTOK_REFRESH_TOKEN` in Railway.
+
 ### Product videos
 
 Etsy listing videos are fetched with `ETSY_API_KEY` / `ETSY_SHARED_SECRET`.

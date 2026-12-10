@@ -210,7 +210,16 @@ console.log('   Posting daily: 9am, 1pm, 5pm ET\n');
   try { await runStockSync(); } catch (e) { console.warn('⚠️  Stock sync failed at startup:', e.message); }
 })();
 
-if (process.env.RUN_NOW === 'true') {
-  console.log('🚀 RUN_NOW=true detected, running pipeline immediately...');
-  runPipeline();
+// RUN_NOW triggers one immediate post. It fires once per value, so leaving
+// it set doesn't repost on every restart: to run again, change the value
+// (RUN_NOW=2, RUN_NOW=3, ...).
+if (process.env.RUN_NOW && process.env.RUN_NOW !== 'false') {
+  const { readState, writeState } = require('./state');
+  if (readState('run_now_seen', null) === process.env.RUN_NOW) {
+    console.log(`⏭️  RUN_NOW=${process.env.RUN_NOW} already ran; change its value to post again`);
+  } else {
+    writeState('run_now_seen', process.env.RUN_NOW);
+    console.log(`🚀 RUN_NOW=${process.env.RUN_NOW} detected, running pipeline immediately...`);
+    runPipeline();
+  }
 }

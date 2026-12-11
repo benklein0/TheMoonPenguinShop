@@ -13,16 +13,24 @@ const parser = new RSSParser({
   }
 });
 
-const { hasProductClip } = require('./etsyVideos');
-const MAX_VIDEO_CHECKS = 20;
+const { productClipStatus, loadVideoCache, saveVideoCache } = require('./etsyVideos');
+const { canUseEtsyApi, fetchActiveListingsRaw, decodeEntities } = require('./stockSync');
+// Etsy video lookups allowed per run for listings whose video status isn't
+// known yet (see productClipStatus in etsyVideos.js).
+const MAX_VIDEO_LOOKUPS = 30;
+const SEEN_LIMIT = 1000;
+// Etsy admin listings (reshipping fees, deposits, custom-order slots...)
+// aren't products and should never become reels.
+const NOT_A_PRODUCT = /re-?ship|shipping (cost|fee|upgrade)|custom order|deposit|reserved for|gift ?card|payment|balance due|additional cost/i;
 const FEED_URL = 'https://www.etsy.com/shop/TheMoonPenguinShop/rss';
 const DATA_FILE = './data/listings.json';
 const fs = require('fs');
 
 // Data structure:
-// { posted: [id, ...], seen: [id, ...] }
+// { posted: [id, ...], seen: [id, ...], apiSeeded: bool }
 // posted = actually published to Instagram
-// seen = appeared in RSS feed (to detect "new" vs "backlog")
+// seen = appeared among the listings (to detect "new" vs "backlog")
+// apiSeeded = the full Etsy listing set has been recorded in `seen` once
 
 // Etsy's feed guid is the listing URL plus a timestamp that changes whenever
 // the listing is edited or renewed, so key on the listing number instead.
@@ -172,55 +180,133 @@ function itemToListing(item) {
   };
 }
 
-// Get next listing to post:
-// Priority 1 — listings new since last run (appeared in feed for first time)
-// Priority 2 — oldest listing in feed that hasn't been posted yet
-async function getNextListing() {
+// An active listing from the Etsy API, in the same shape as itemToListing.
+function apiToListing(l) {
+  const id = String(l.listing_id);
+  const main = (l.images || []).slice().sort((a, b) => a.rank - b.rank)[0];
+  let price = null;
+  if (l.price && l.price.divisor) {
+    const amount = (l.price.amount / l.price.divisor).toFixed(2);
+    price = !l.price.currency_code || l.price.currency_code === 'USD' ? `$${amount}` : `${amount} ${l.price.currency_code}`;
+  }
+  const created = (l.original_creation_timestamp || l.created_timestamp || 0) * 1000;
+  return {
+    id,
+    title: decodeEntities(l.title || 'New Item').replace(/\s+by TheMoonPenguinShop$/, '').trim(),
+    price,
+    imageUrl: main ? main.url_fullxfull || main.url_570xN || null : null,
+    listingUrl: (l.url || `https://www.etsy.com/listing/${id}`).split('?')[0],
+    description: decodeEntities(l.description || '').trim().slice(0, 1500),
+    pubDate: created ? new Date(created).toUTCString() : null,
+    _listingId: id,
+    _created: created,
+    // Only set when Etsy included the listing's videos in the response.
+    _etsyHasVideo: Array.isArray(l.videos)
+      ? l.videos.some(v => v.video_url && (v.video_state || 'active') === 'active')
+      : undefined,
+  };
+}
+
+// Every listing that's for sale right now, from the Etsy API, with its
+// videos included when Etsy allows it (saves a lookup per listing).
+async function fetchApiListings() {
+  let raw;
+  try {
+    raw = await fetchActiveListingsRaw({ includes: ['Images', 'Videos'] });
+  } catch (e) {
+    if (e.response?.status !== 400) throw e;
+    console.log('   Etsy refused to include videos in the listings, checking them one by one');
+    raw = await fetchActiveListingsRaw({ includes: ['Images'] });
+  }
+  return raw
+    .filter(l => l.state === 'active' && l.quantity > 0)
+    .map(apiToListing);
+}
+
+// Each source returns the listings plus which are new and how to order them.
+async function listingsFromApi(data) {
+  const items = await fetchApiListings();
+  if (!items.length) throw new Error('no active listings returned');
+  const notSeen = items.filter(i => !data.seen.includes(i.id));
+  // The first time the whole shop is read, `seen` only holds the RSS feed's
+  // last few listings: count only listings made this past week as new, the
+  // rest are backlog.
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const newIds = new Set((data.apiSeeded ? notSeen : notSeen.filter(i => i._created >= weekAgo)).map(i => i.id));
+  data.apiSeeded = true;
+  data.seen = [...new Set([...data.seen, ...items.map(i => i.id)])].slice(-SEEN_LIMIT);
+  console.log(`📦 ${items.length} active Etsy listings (${newIds.size} new)`);
+  return { items, newIds, byNewest: (a, b) => b._created - a._created, byOldest: (a, b) => a._created - b._created };
+}
+
+async function listingsFromRss(data) {
   console.log('📡 Fetching Etsy RSS feed...');
   const feed = await parser.parseURL(FEED_URL);
+  const items = feed.items.map(itemToListing);
+  const newIds = new Set(items.map(i => i.id).filter(id => !data.seen.includes(id)));
+  data.seen = [...new Set([...data.seen, ...items.map(i => i.id)])].slice(-SEEN_LIMIT);
+  // Feed order is newest first.
+  const pos = new Map(items.map((i, n) => [i.id, n]));
+  return { items, newIds, byNewest: (a, b) => pos.get(a.id) - pos.get(b.id), byOldest: (a, b) => pos.get(b.id) - pos.get(a.id) };
+}
+
+// Get next listing to post, from every active Etsy listing (the RSS feed
+// only has the 10 most recent, so it's the fallback if the API fails):
+// Priority 1 — listings new since last run, newest first
+// Priority 2 — older unposted listings, oldest first
+// Within that, listings with a product video come first; photo-only
+// listings wait until none with a video are left.
+async function getNextListing() {
   const data = loadData();
 
-  const allItems = feed.items.map(itemToListing);
-  const allIds = allItems.map(i => i.id);
+  let source = null;
+  if (canUseEtsyApi()) {
+    try {
+      source = await listingsFromApi(data);
+    } catch (e) {
+      const detail = e.response?.data?.error || e.message;
+      console.warn(`⚠️  Etsy API listings failed (${detail}), using the RSS feed`);
+    }
+  } else {
+    console.log('ℹ️  Etsy not signed in (ETSY_API_KEY, ETSY_SHARED_SECRET, ETSY_REFRESH_TOKEN), using the RSS feed');
+  }
+  if (!source) source = await listingsFromRss(data);
+  const { items, newIds, byNewest, byOldest } = source;
 
-  // Mark all current feed items as seen (but not posted)
-  const newlySeenIds = allIds.filter(id => !data.seen.includes(id));
-  data.seen = [...new Set([...data.seen, ...allIds])].slice(-200);
-
-  // Find unposted listings — prioritize newly seen first, then oldest unposted
-  // Etsy admin listings (reshipping fees, deposits, custom-order slots...)
-  // aren't products and should never become reels. Mark them done so they
-  // can't block the queue.
-  const NOT_A_PRODUCT = /re-?ship|shipping (cost|fee|upgrade)|custom order|deposit|reserved for|gift ?card|payment|balance due|additional cost/i;
-  const skipped = allItems.filter(i => NOT_A_PRODUCT.test(i.title) && !data.posted.includes(i.id));
+  // Mark admin listings done so they can't block the queue.
+  const skipped = items.filter(i => NOT_A_PRODUCT.test(i.title) && !data.posted.includes(i.id));
   if (skipped.length) {
     skipped.forEach(i => console.log(`⏭️  Skipping non-product listing: ${i.title}`));
     data.posted = [...data.posted, ...skipped.map(i => i.id)].slice(-500);
   }
 
-  const unposted = allItems.filter(item => !data.posted.includes(item.id));
+  const unposted = items.filter(item => !data.posted.includes(item.id));
 
   if (unposted.length === 0) {
-    console.log('💤 All listings in feed have already been posted.');
+    console.log('💤 All listings have already been posted.');
     saveData(data);
     return null;
   }
 
-  // Priority 1: newly seen listings (brand new to feed)
-  const newListings = unposted.filter(item => newlySeenIds.includes(item.id));
-  // Priority 2: older unposted listings (reverse feed order = oldest first)
-  const backlog = unposted.filter(item => !newlySeenIds.includes(item.id)).reverse();
-
-  // Listings with a product video go first (new before backlog); photo-only
-  // listings wait until none with a video are left.
+  const newListings = unposted.filter(i => newIds.has(i.id)).sort(byNewest);
+  const backlog = unposted.filter(i => !newIds.has(i.id)).sort(byOldest);
   const ordered = [...newListings, ...backlog];
+
+  const cache = loadVideoCache();
+  const budget = { lookups: MAX_VIDEO_LOOKUPS };
   let candidate = null;
-  for (const item of ordered.slice(0, MAX_VIDEO_CHECKS)) {
-    if (await hasProductClip(item)) { candidate = item; break; }
+  let unknown = 0;
+  for (const item of ordered) {
+    const status = await productClipStatus(item, cache, budget);
+    if (status === undefined) unknown++;
+    if (status) { candidate = item; break; }
   }
+  saveVideoCache(cache);
   if (!candidate) {
     candidate = ordered[0];
-    console.log('🖼️  No unposted listing has a product video, posting a photo reel');
+    console.log(unknown
+      ? `🖼️  No product video found yet (${unknown} listings still to check on later runs), posting a photo reel`
+      : '🖼️  No unposted listing has a product video, posting a photo reel');
   } else if (candidate !== ordered[0]) {
     console.log(`🎞️  Skipping ahead to a listing with a product video (${ordered[0].title} has none yet)`);
   }

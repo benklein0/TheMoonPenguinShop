@@ -120,8 +120,9 @@ const LISTING_PASSES = [
   { sort_on: 'updated', sort_order: 'desc' },
 ];
 
-// Every active listing's title, main photo ID and price, straight from Etsy.
-async function fetchActiveListings() {
+// Every active listing, as Etsy returns it (deduped by listing_id).
+// `includes` defaults to Images; the poster also asks for Videos.
+async function fetchActiveListingsRaw({ includes = ['Images'] } = {}) {
   const shopId = await getShopId();
   const byId = new Map();
   let total = null;
@@ -131,7 +132,7 @@ async function fetchActiveListings() {
     passes++;
     for (let offset = 0; ; offset += 100) {
       const res = await etsyGet(`/shops/${shopId}/listings`, {
-        state: 'active', limit: 100, offset, ...order, includes: ['Images'],
+        state: 'active', limit: 100, offset, ...order, includes,
       });
       total = res.data.count;
       const page = res.data.results || [];
@@ -145,9 +146,18 @@ async function fetchActiveListings() {
   }
   console.log(`📦 Etsy API: ${byId.size} of ${total} active listings in ${passes} pass(es), ${duplicates} repeated across pages`);
   if (byId.size < total) throw new Error(`only received ${byId.size} of ${total} active listings`);
+  return [...byId.values()];
+}
 
+// The Etsy API can be used when the keys and the shop sign-in are set up.
+function canUseEtsyApi() {
+  return Boolean(process.env.ETSY_API_KEY && process.env.ETSY_SHARED_SECRET && hasEtsySignIn());
+}
+
+// Every active listing's title, main photo ID and price, straight from Etsy.
+async function fetchActiveListings() {
   const listings = [];
-  for (const l of byId.values()) {
+  for (const l of await fetchActiveListingsRaw()) {
     if (l.state !== 'active' || l.quantity <= 0) continue;
     const main = (l.images || []).slice().sort((a, b) => a.rank - b.rank)[0];
     listings.push({
@@ -317,7 +327,7 @@ async function runStockSync() {
 
   let listings;
   let source;
-  if (process.env.ETSY_API_KEY && process.env.ETSY_SHARED_SECRET && hasEtsySignIn()) {
+  if (canUseEtsyApi()) {
     try {
       listings = await fetchActiveListings();
       source = 'Etsy API';
@@ -361,4 +371,4 @@ async function runStockSync() {
   }
 }
 
-module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId, fetchActiveListings, decodeEntities };
+module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId, fetchActiveListings, fetchActiveListingsRaw, canUseEtsyApi, decodeEntities };

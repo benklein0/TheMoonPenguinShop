@@ -50,7 +50,17 @@ function hasEtsySignIn() {
   return Boolean(process.env.ETSY_REFRESH_TOKEN || fs.existsSync(TOKEN_FILE));
 }
 
-async function getEtsyAccessToken() {
+// The stock sync and a post can both need a token at the same moment (e.g.
+// at startup with RUN_NOW). Etsy hands back a new refresh token on every
+// refresh, so two refreshes at once could leave the saved one already
+// used. Share one refresh between callers.
+let refreshing = null;
+function getEtsyAccessToken() {
+  if (!refreshing) refreshing = getAccessTokenOnce().finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+async function getAccessTokenOnce() {
   const tokens = loadTokens();
   // Refresh a few minutes early so a token never expires mid-sync.
   if (tokens.access_token && Date.now() < tokens.expires_at - 5 * 60 * 1000) return tokens.access_token;

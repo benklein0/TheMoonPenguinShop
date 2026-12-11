@@ -82,4 +82,55 @@ async function hasProductClip(listing) {
   return Boolean(findLocal(LOCAL_RAW_DIR, id));
 }
 
-module.exports = { getProductClip, hasProductClip, listingIdOf };
+// Picking from every active listing (~130) would mean a videos request per
+// listing per run, so whether a listing has an Etsy video is remembered in
+// data/video_cache.json: "no video" for a day (one may be added), "has a
+// video" for a week (rarely removed, and getProductClip falls back to the
+// photo reel if it was). When the listings came from the API with their
+// videos included (listing._etsyHasVideo set), no lookup is needed.
+const VIDEO_CACHE_FILE = './data/video_cache.json';
+const DAY_MS = 24 * 60 * 60 * 1000;
+function isFresh(entry) {
+  return Boolean(entry) && Date.now() - entry.checkedAt < (entry.hasVideo ? 7 : 1) * DAY_MS;
+}
+
+function loadVideoCache() {
+  try { return JSON.parse(fs.readFileSync(VIDEO_CACHE_FILE, 'utf8')) || {}; } catch { return {}; }
+}
+
+function saveVideoCache(cache) {
+  try {
+    const fresh = Object.fromEntries(Object.entries(cache).filter(([, v]) => isFresh(v)));
+    fs.mkdirSync(path.dirname(VIDEO_CACHE_FILE), { recursive: true });
+    fs.writeFileSync(VIDEO_CACHE_FILE, JSON.stringify(fresh, null, 2));
+  } catch (e) {
+    console.warn(`⚠️  Could not save the video cache (${e.message})`);
+  }
+}
+
+// true/false when known; undefined when it would take an Etsy lookup and
+// budget.lookups is used up for this run. Each lookup spends one.
+// Only successful lookups are cached, so an Etsy hiccup is retried next run.
+async function productClipStatus(listing, cache, budget = { lookups: Infinity }) {
+  const id = listingIdOf(listing);
+  if (!id) return false;
+  if (findLocal(OWN_DIR, id)) return true;
+  let etsy = typeof listing._etsyHasVideo === 'boolean' ? listing._etsyHasVideo : undefined;
+  if (etsy === undefined) {
+    if (isFresh(cache[id])) etsy = cache[id].hasVideo;
+  }
+  if (etsy === undefined && budget.lookups > 0) {
+    budget.lookups--;
+    try {
+      etsy = Boolean(await fetchEtsyVideoUrl(id));
+      cache[id] = { hasVideo: etsy, checkedAt: Date.now() };
+    } catch {
+      etsy = false; // lookup failed: treat as no Etsy video this run
+    }
+  }
+  if (etsy) return true;
+  if (findLocal(LOCAL_RAW_DIR, id)) return true;
+  return etsy === undefined ? undefined : false;
+}
+
+module.exports = { getProductClip, hasProductClip, productClipStatus, loadVideoCache, saveVideoCache, listingIdOf };

@@ -1,7 +1,8 @@
 {
-  "updated": "2026-12-11T18:30:03.296Z",
+  "updated": "2026-12-11T19:30:03.915Z",
   "outOfStock": [
     "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
+    "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "cupid-bag-hook-gold-foldable-purse-hanger-with-cherub-on-red",
     "7-day-pill-organizer-with-silver-rabbit-on-red-resin-stainle",
     "large-moon-pill-box-handpainted-navy-blue-resin-on-silver-3-",
@@ -164,6 +165,7 @@
   ],
   "soldOutIds": [
     2,
+    4,
     5,
     7,
     8,
@@ -327,7 +329,6 @@
   "prices": {
     "1": 36,
     "3": 36,
-    "4": 36,
     "6": 36,
     "11": 38,
     "15": 50,

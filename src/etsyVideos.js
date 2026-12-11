@@ -68,4 +68,18 @@ async function getProductClip(listing) {
   return null;
 }
 
-module.exports = { getProductClip, listingIdOf };
+// Quick check, without downloading, for picking which listing to post next.
+// An Etsy API error counts as "no video" so a lookup problem never blocks posting.
+async function hasProductClip(listing) {
+  const id = listingIdOf(listing);
+  if (!id) return false;
+  if (findLocal(OWN_DIR, id)) return true;
+  try {
+    if (await fetchEtsyVideoUrl(id)) return true;
+  } catch {
+    // fall through to the local copies
+  }
+  return Boolean(findLocal(LOCAL_RAW_DIR, id));
+}
+
+module.exports = { getProductClip, hasProductClip, listingIdOf };

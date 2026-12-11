@@ -13,6 +13,8 @@ const parser = new RSSParser({
   }
 });
 
+const { hasProductClip } = require('./etsyVideos');
+const MAX_VIDEO_CHECKS = 20;
 const FEED_URL = 'https://www.etsy.com/shop/TheMoonPenguinShop/rss';
 const DATA_FILE = './data/listings.json';
 const fs = require('fs');
@@ -209,8 +211,20 @@ async function getNextListing() {
   // Priority 2: older unposted listings (reverse feed order = oldest first)
   const backlog = unposted.filter(item => !newlySeenIds.includes(item.id)).reverse();
 
-  const candidate = newListings.length > 0 ? newListings[0] : backlog[0];
-  const isNew = newListings.length > 0;
+  // Listings with a product video go first (new before backlog); photo-only
+  // listings wait until none with a video are left.
+  const ordered = [...newListings, ...backlog];
+  let candidate = null;
+  for (const item of ordered.slice(0, MAX_VIDEO_CHECKS)) {
+    if (await hasProductClip(item)) { candidate = item; break; }
+  }
+  if (!candidate) {
+    candidate = ordered[0];
+    console.log('🖼️  No unposted listing has a product video, posting a photo reel');
+  } else if (candidate !== ordered[0]) {
+    console.log(`🎞️  Skipping ahead to a listing with a product video (${ordered[0].title} has none yet)`);
+  }
+  const isNew = newListings.includes(candidate);
 
   console.log(`${isNew ? '🆕 New listing' : '📦 Backlog listing'}: ${candidate.title}`);
 

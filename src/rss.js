@@ -22,11 +22,22 @@ const fs = require('fs');
 // posted = actually published to Instagram
 // seen = appeared in RSS feed (to detect "new" vs "backlog")
 
+// Etsy's feed guid is the listing URL plus a timestamp that changes whenever
+// the listing is edited or renewed, so key on the listing number instead.
+// Older saved ids (full guids) are normalised the same way when read.
+function listingKey(id) {
+  const m = String(id || '').match(/\/listing\/(\d+)/);
+  return m ? m[1] : id;
+}
+
 function loadData() {
   try {
     if (!fs.existsSync('./data')) fs.mkdirSync('./data', { recursive: true });
     if (!fs.existsSync(DATA_FILE)) return { posted: [], seen: [] };
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    data.posted = [...new Set((data.posted || []).map(listingKey))];
+    data.seen = [...new Set((data.seen || []).map(listingKey))];
+    return data;
   } catch { return { posted: [], seen: [] }; }
 }
 
@@ -148,7 +159,7 @@ function itemToListing(item) {
   const title = item.title ? item.title.replace(/\s+by TheMoonPenguinShop$/, '').trim() : 'New Item';
 
   return {
-    id: item.guid || item.link,
+    id: listingKey(item.guid || item.link),
     title,
     price,
     imageUrl,

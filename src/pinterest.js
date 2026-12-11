@@ -178,12 +178,27 @@ async function createPin(listing, caption) {
         throw new Error('Pinterest rejected the access token and no PINTEREST_REFRESH_TOKEN is set; generate a new token in the Pinterest developer portal');
       }
       const refreshed = await refreshAccessToken(tokens.refresh_token);
-      const res = await post(refreshed.access_token);
-      console.log(`✅ Pin created on retry! Pin ID: ${res.data.id}`);
-      return res.data.id;
+      try {
+        const res = await post(refreshed.access_token);
+        console.log(`✅ Pin created on retry! Pin ID: ${res.data.id}`);
+        return res.data.id;
+      } catch (retryErr) {
+        throw pinError(retryErr);
+      }
     }
-    throw err;
+    throw pinError(err);
   }
+}
+
+// Pinterest says why in the response body (e.g. a missing scope, or an app
+// still on Trial access, which can't create pins on the live API).
+function pinError(err) {
+  const d = err.response?.data;
+  if (!d) return err;
+  const hint = err.response.status === 401 || err.response.status === 403
+    ? ' -- if this mentions Trial access, upgrade the app to Standard access on developers.pinterest.com'
+    : '';
+  return new Error(`Pinterest ${err.response.status}: ${d.message || JSON.stringify(d)}${d.code ? ` (code ${d.code})` : ''}${hint}`);
 }
 
 module.exports = { createPin };

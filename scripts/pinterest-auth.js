@@ -22,7 +22,8 @@ const readline = require('readline');
 const { execFile } = require('child_process');
 
 const REDIRECT_URI = 'https://themoonpenguinshop.com/pinterest-callback.html';
-const SCOPES = ['boards:read', 'pins:read', 'pins:write', 'user_accounts:read'];
+// Pinning needs boards:write as well as pins:write; the _secret scopes cover a secret board.
+const SCOPES = ['boards:read', 'boards:write', 'boards:read_secret', 'boards:write_secret', 'pins:read', 'pins:write', 'pins:read_secret', 'pins:write_secret', 'user_accounts:read'];
 const TOKEN_URL = 'https://api.pinterest.com/v5/oauth/token';
 
 function ask(rl, question) {

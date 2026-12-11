@@ -23,6 +23,17 @@ looked up from `FB_PAGE_ACCESS_TOKEN`. Set
 `POST_TO_FACEBOOK=false` to turn it off. Facebook captions swap "link in bio"
 for a real link to the website.
 
+### YouTube Shorts
+
+Each reel is also uploaded to YouTube as a Short, right after Facebook. Needs
+`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN`; get
+them with `node scripts/youtube-auth.js` (its header lists the Google Cloud
+setup). `YOUTUBE_PRIVACY` can be `public` (default), `unlisted` or `private`;
+`POST_TO_YOUTUBE=false` turns it off. Until the Google Cloud project passes
+YouTube's API audit, YouTube keeps API uploads private: switch each Short to
+Public in YouTube Studio, or apply for the audit at
+https://support.google.com/youtube/contact/yt_api_form.
+
 ### TikTok
 
 After each post you get an email with the TikTok caption, plus either:

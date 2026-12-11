@@ -8,6 +8,7 @@ const { createReel, createVoiceoverReel, createClipReel, cleanup } = require('./
 const { uploadReel, checkTrendingAudio, uploadToCloudinary, deleteFromCloudinary } = require('./instagram');
 const { postFacebookReel, facebookEnabled } = require('./facebook');
 const { getProductClip } = require('./etsyVideos');
+const { postYouTubeShort, youtubeEnabled } = require('./youtube');
 const { sendToTikTokInbox, tiktokEnabled } = require('./tiktok');
 const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff');
 const { getTrendingTags } = require('./hashtags');
@@ -133,6 +134,16 @@ async function runPipeline() {
           await postFacebookReel(upload.publicUrl, caption);
         } catch (fbErr) {
           console.warn(`⚠️  ${fbErr.message} (non-fatal)`);
+        }
+      }
+
+      // YouTube Shorts uploads the rendered file directly (same rule: only
+      // after Instagram succeeds).
+      if (youtubeEnabled()) {
+        try {
+          await postYouTubeShort(videoPath, { title: listing.title, caption });
+        } catch (ytErr) {
+          console.warn(`⚠️  ${ytErr.message} (non-fatal)`);
         }
       }
 

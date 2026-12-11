@@ -4,9 +4,13 @@
 //   2. hand Facebook the public video URL (rupload.facebook.com, file_url header)
 //   3. publish                  (POST /{page-id}/video_reels upload_phase=finish)
 //
-// Needs FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN (a *Page* token, the same one the
-// trending-audio lookup uses) with pages_manage_posts, pages_read_engagement
-// and pages_show_list. Set POST_TO_FACEBOOK=false to turn it off.
+// Needs FB_PAGE_ID and a token that can post to the Page (pages_manage_posts,
+// pages_read_engagement, pages_show_list):
+//   FB_PAGE_POST_TOKEN    -- the Page's own token, from
+//                            scripts/facebook-page-token.js (preferred), or
+//   FB_PAGE_ACCESS_TOKEN  -- the token the trending-audio lookup uses; the
+//                            Page token is looked up from it.
+// Set POST_TO_FACEBOOK=false to turn it off.
 
 const axios = require('axios');
 const { siteUrl } = require('./links');
@@ -16,7 +20,11 @@ const GRAPH = `https://graph.facebook.com/${API_VERSION}`;
 const RUPLOAD = `https://rupload.facebook.com/video-upload/${API_VERSION}`;
 
 function facebookEnabled() {
-  return process.env.POST_TO_FACEBOOK !== 'false' && Boolean(process.env.FB_PAGE_ID && process.env.FB_PAGE_ACCESS_TOKEN);
+  return process.env.POST_TO_FACEBOOK !== 'false' && Boolean(process.env.FB_PAGE_ID && postToken());
+}
+
+function postToken() {
+  return process.env.FB_PAGE_POST_TOKEN || process.env.FB_PAGE_ACCESS_TOKEN;
 }
 
 // Facebook descriptions can hold a real clickable link, so point the
@@ -31,13 +39,13 @@ function fbError(err) {
   if (!e) return err.message;
   const hint = e.code === 200 || e.code === 10 || /permission/i.test(e.message)
     ? ' -- the Page token needs pages_manage_posts, pages_read_engagement and pages_show_list'
-    : e.code === 190 ? ' -- FB_PAGE_ACCESS_TOKEN has expired, generate a new Page token' : '';
+    : e.code === 190 ? ' -- the Facebook token has expired, run scripts/facebook-page-token.js again' : '';
   return `${e.message} (code ${e.code}${e.error_subcode ? `/${e.error_subcode}` : ''})${hint}`;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// FB_PAGE_ACCESS_TOKEN may be a system-user or user token rather than the
+// The token may be a system-user or user token rather than the
 // Page's own token. Reels have to be posted with the Page token, so ask for
 // it; if the token already is the Page token (or the lookup fails), use it
 // as is.
@@ -46,7 +54,7 @@ async function pageToken(pageId, token) {
     const res = await axios.get(`${GRAPH}/${pageId}`, { params: { fields: 'access_token', access_token: token }, timeout: 15000 });
     if (res.data.access_token) return res.data.access_token;
   } catch (e) {
-    console.warn(`⚠️  Could not get the Page's own token (${fbError(e)}), using FB_PAGE_ACCESS_TOKEN as is`);
+    console.warn(`⚠️  Could not get the Page's own token (${fbError(e)}), using the token as is`);
   }
   return token;
 }
@@ -54,7 +62,7 @@ async function pageToken(pageId, token) {
 async function postFacebookReel(publicUrl, caption) {
   const pageId = process.env.FB_PAGE_ID;
   try {
-    const token = await pageToken(pageId, process.env.FB_PAGE_ACCESS_TOKEN);
+    const token = await pageToken(pageId, postToken());
     console.log('📘 Posting Reel to Facebook Page...');
     const start = await axios.post(`${GRAPH}/${pageId}/video_reels`, null, {
       params: { upload_phase: 'start', access_token: token },

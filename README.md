@@ -16,8 +16,10 @@ Automatically posts TheMoonPenguinShop Etsy listings to Instagram Reels.
 
 ### Facebook
 
-Needs `FB_PAGE_ID` and `FB_PAGE_ACCESS_TOKEN` (a Page token with
-`pages_manage_posts`, `pages_read_engagement`, `pages_show_list`). Set
+Needs `FB_PAGE_ID` and `FB_PAGE_POST_TOKEN`, the Page's own token
+(`pages_manage_posts`, `pages_read_engagement`, `pages_show_list`); get one
+with `node scripts/facebook-page-token.js`. Without it, the Page token is
+looked up from `FB_PAGE_ACCESS_TOKEN`. Set
 `POST_TO_FACEBOOK=false` to turn it off. Facebook captions swap "link in bio"
 for a real link to the website.
 

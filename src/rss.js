@@ -335,4 +335,27 @@ function markAsPosted(listingId) {
   }
 }
 
-module.exports = { getNextListing, markAsPosted };
+// Every product for sale right now, with an image and price, without touching
+// the posted/seen bookkeeping. Used by the penguin studio on the Mac.
+async function getActiveListings() {
+  let items = null;
+  if (canUseEtsyApi()) {
+    try {
+      items = await fetchApiListings();
+    } catch (e) {
+      console.warn(`⚠️  Etsy API listings failed (${e.response?.data?.error || e.message}), using the RSS feed`);
+    }
+  }
+  if (!items || !items.length) {
+    const feed = await parser.parseURL(FEED_URL);
+    items = feed.items.map(itemToListing);
+  }
+  items = items.filter(i => !NOT_A_PRODUCT.test(i.title));
+  for (const i of items) {
+    if (!i.imageUrl) i.imageUrl = await scrapeImageFromListing(i.listingUrl);
+    if (!i.price) i.price = await scrapePriceFromListing(i.listingUrl);
+  }
+  return items.filter(i => i.imageUrl);
+}
+
+module.exports = { getNextListing, markAsPosted, getActiveListings };

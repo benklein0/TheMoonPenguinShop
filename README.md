@@ -58,6 +58,45 @@ Etsy listing videos are fetched with `ETSY_API_KEY` / `ETSY_SHARED_SECRET`.
 To use your own footage for a product, add it as `videos/own/<listing_id>.mp4`
 (the number in the Etsy listing URL) and commit it.
 
+### Moon Penguin videos
+
+Short videos of the shop's low-poly penguin mascot talking about one product
+from its night workshop (the product photo sits on an easel next to it), with
+camera cuts and word-by-word captions. They're rendered in Blender on the Mac,
+because Railway has no graphics card:
+
+```bash
+node studio/penguin.js              # one video, for a listing that has none yet
+node studio/penguin.js --count 3    # three
+node studio/penguin.js --listing 1234567890
+node studio/penguin.js --fast       # 720p preview, much quicker
+```
+
+Each video is saved as `videos/penguin/<listing_id>.mp4` with a `.json` next
+to it (listing, script). Commit and push them; the poster then gives one
+posting slot about once a day to the next video in the queue (oldest first),
+as an extra post, so the listing's own reel still goes out. Needs Blender
+(`BLENDER_PATH` if it isn't in /Applications), `ANTHROPIC_API_KEY` and
+`ELEVENLABS_API_KEY` (the `sk_` key) in `.env`. A 25-second video takes about
+30 minutes to render. `--mac-voice` uses the Mac's voice for test renders;
+those are never posted. On Railway, `PENGUIN_MIN_HOURS` (default 20) sets the
+gap between penguin posts and `POST_PENGUIN=false` turns them off. The scene
+itself is built by `blender/penguin_scene.py`.
+
+**Weekly batch:** `studio/weekly.sh` renders 7 videos (one a day) and pushes
+them to GitHub's main on its own, from a clean checkout in
+`tmp/penguin_publish`, so uncommitted work in your folder is never touched.
+launchd runs it every Sunday at 9pm (or as soon as the Mac wakes after that):
+
+```bash
+cp studio/com.moonpenguin.penguin-weekly.plist ~/Library/LaunchAgents/
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.moonpenguin.penguin-weekly.plist
+```
+
+`bash studio/weekly.sh --check` tests GitHub access without pushing. Results
+go to `tmp/penguin_weekly.log` and a Mac notification. To stop it:
+`launchctl bootout gui/$(id -u)/com.moonpenguin.penguin-weekly`.
+
 Posts run at **10:00 AM, 2:00 PM, and 6:00 PM EST**, max 3 per day.
 
 ---

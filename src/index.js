@@ -14,6 +14,8 @@ const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
+const { nextPenguinVideo, markPenguinPosted } = require('./penguin');
+const path = require('path');
 const fs = require('fs');
 
 const REQUIRED_ENV = ['IG_ACCESS_TOKEN', 'IG_USER_ID', 'ANTHROPIC_API_KEY', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET'];
@@ -56,9 +58,108 @@ const POST_TIMES = [
 // have actually sold out on Etsy (see stockSync.js for why this exists at all).
 const STOCK_SYNC_CRON = '30 * * * *';
 
+// Uploads a finished reel and posts it everywhere that's set up: Instagram
+// (Reel + Story), then Facebook, YouTube, the TikTok handoff and Pinterest.
+async function publishReel({ listing, caption, videoPath, audioMode, pin = true, onInstagramPosted = null }) {
+  // Upload once; Instagram and Facebook both fetch the same URL.
+  const upload = await uploadToCloudinary(videoPath);
+  let keepUpload = false;
+  try {
+    // Standard reels: trending song replaces the baked-in music.
+    // Voiceover reels: trending song plays quietly underneath the narration.
+    await uploadReel(videoPath, caption, { audioMode, publicUrl: upload.publicUrl });
+    if (onInstagramPosted) onInstagramPosted();
+
+    // Facebook only after Instagram succeeds, so a retry of a failed
+    // Instagram post can't double-post to Facebook.
+    if (facebookEnabled()) {
+      try {
+        await postFacebookReel(upload.publicUrl, caption);
+      } catch (fbErr) {
+        console.warn(`⚠️  ${fbErr.message} (non-fatal)`);
+      }
+    }
+
+    // YouTube Shorts uploads the rendered file directly (same rule: only
+    // after Instagram succeeds).
+    if (youtubeEnabled()) {
+      try {
+        await postYouTubeShort(videoPath, { title: listing.title, caption });
+      } catch (ytErr) {
+        console.warn(`⚠️  ${ytErr.message} (non-fatal)`);
+      }
+    }
+
+    // TikTok: drafts straight to the TikTok inbox when that's connected;
+    // otherwise (or if it fails) keep the uploaded video for you to save
+    // to your phone. Either way, email the caption.
+    if (handoffEnabled() || tiktokEnabled()) {
+      let inInbox = false;
+      if (tiktokEnabled()) {
+        try {
+          await sendToTikTokInbox(videoPath);
+          inInbox = true;
+        } catch (ttErr) {
+          console.warn(`⚠️  ${ttErr.message} (falling back to the video link)`);
+        }
+      }
+      if (!inInbox && handoffEnabled()) {
+        await keepForHandoff(upload.publicId);
+        keepUpload = true;
+      }
+      if (inInbox || keepUpload) {
+        await sendHandoff({ title: listing.title, videoUrl: upload.publicUrl, caption, inInbox });
+      }
+    }
+  } finally {
+    if (!keepUpload) await deleteFromCloudinary(upload.publicId);
+  }
+
+  // Post to Pinterest if configured
+  if (pin && (process.env.PINTEREST_ACCESS_TOKEN || process.env.PINTEREST_REFRESH_TOKEN) && process.env.PINTEREST_BOARD_ID) {
+    try {
+      await createPin(listing, caption);
+    } catch (pinErr) {
+      console.warn('⚠️  Pinterest post failed (non-fatal):', pinErr.message);
+    }
+  }
+}
+
+// A queued Moon Penguin video (made on the Mac by studio/penguin.js), posted
+// as an extra post about a listing.
+async function runPenguinPost(item) {
+  const { listing } = item.meta;
+  console.log(`🐧 Moon Penguin video: ${listing.title}`);
+  // cleanup() deletes the file it's given, so post a copy, not the queued one.
+  if (!fs.existsSync('./tmp')) fs.mkdirSync('./tmp', { recursive: true });
+  const videoPath = path.join('./tmp', `penguin_${item.id}.mp4`);
+  fs.copyFileSync(item.file, videoPath);
+  try {
+    const caption = await generateCaption(listing);
+    // Pinterest is skipped: it would pin the same product photo again.
+    await publishReel({
+      listing, caption, videoPath, audioMode: 'under', pin: false,
+      onInstagramPosted: () => markPenguinPosted(item.id),
+    });
+    console.log(`\n🎉 Successfully posted Moon Penguin video: ${listing.title}`);
+  } catch (err) {
+    console.error('\n❌ Moon Penguin post failed:', err.message);
+    if (err.response) console.error('API response:', JSON.stringify(err.response.data, null, 2));
+  } finally {
+    cleanup(videoPath);
+  }
+}
+
 async function runPipeline() {
   console.log('\n🐧 MoonPenguinPoster — Starting pipeline run');
   console.log(`⏰ ${new Date().toISOString()}`);
+
+  // About once a day, a slot goes to the next queued Moon Penguin video.
+  const penguin = nextPenguinVideo();
+  if (penguin) {
+    await runPenguinPost(penguin);
+    return;
+  }
 
   let listing = null;
   let videoPath = null;
@@ -119,67 +220,7 @@ async function runPipeline() {
       setNextReelType(reelType);
     }
 
-    // Upload once; Instagram and Facebook both fetch the same URL.
-    const upload = await uploadToCloudinary(videoPath);
-    let keepUpload = false;
-    try {
-      // Standard reels: trending song replaces the baked-in music.
-      // Voiceover reels: trending song plays quietly underneath the narration.
-      await uploadReel(videoPath, caption, { audioMode, publicUrl: upload.publicUrl });
-
-      // Facebook only after Instagram succeeds, so a retry of a failed
-      // Instagram post can't double-post to Facebook.
-      if (facebookEnabled()) {
-        try {
-          await postFacebookReel(upload.publicUrl, caption);
-        } catch (fbErr) {
-          console.warn(`⚠️  ${fbErr.message} (non-fatal)`);
-        }
-      }
-
-      // YouTube Shorts uploads the rendered file directly (same rule: only
-      // after Instagram succeeds).
-      if (youtubeEnabled()) {
-        try {
-          await postYouTubeShort(videoPath, { title: listing.title, caption });
-        } catch (ytErr) {
-          console.warn(`⚠️  ${ytErr.message} (non-fatal)`);
-        }
-      }
-
-      // TikTok: drafts straight to the TikTok inbox when that's connected;
-      // otherwise (or if it fails) keep the uploaded video for you to save
-      // to your phone. Either way, email the caption.
-      if (handoffEnabled() || tiktokEnabled()) {
-        let inInbox = false;
-        if (tiktokEnabled()) {
-          try {
-            await sendToTikTokInbox(videoPath);
-            inInbox = true;
-          } catch (ttErr) {
-            console.warn(`⚠️  ${ttErr.message} (falling back to the video link)`);
-          }
-        }
-        if (!inInbox && handoffEnabled()) {
-          await keepForHandoff(upload.publicId);
-          keepUpload = true;
-        }
-        if (inInbox || keepUpload) {
-          await sendHandoff({ title: listing.title, videoUrl: upload.publicUrl, caption, inInbox });
-        }
-      }
-    } finally {
-      if (!keepUpload) await deleteFromCloudinary(upload.publicId);
-    }
-
-    // Post to Pinterest if configured
-    if ((process.env.PINTEREST_ACCESS_TOKEN || process.env.PINTEREST_REFRESH_TOKEN) && process.env.PINTEREST_BOARD_ID) {
-      try {
-        await createPin(listing, caption);
-      } catch (pinErr) {
-        console.warn('⚠️  Pinterest post failed (non-fatal):', pinErr.message);
-      }
-    }
+    await publishReel({ listing, caption, videoPath, audioMode });
 
     markAsPosted(listing.id);
     console.log(`\n🎉 Successfully posted: ${listing.title} (${clipPath ? 'product video' : reelType} reel)`);

@@ -173,7 +173,9 @@ function elevenError(err) {
   return `ElevenLabs ${err.response.status}: ${msg}`;
 }
 
-async function generateVoiceover(script) {
+// opts (all optional): voiceId, style, stability, speed -- used by the penguin
+// studio to give the mascot its own, livelier voice.
+async function generateVoiceover(script, opts = {}) {
   console.log('🎙️  Generating voiceover with ElevenLabs...');
 
   if (!ELEVENLABS_API_KEY) {
@@ -182,13 +184,14 @@ async function generateVoiceover(script) {
 
   // Small, tone-matched variation in delivery so every clip doesn't have the
   // exact same cadence. Stays in a safe range for the voice.
-  const style = lastTone ? lastTone.style : 0.3;
-  const stability = 0.4 + Math.random() * 0.2; // 0.40-0.60
+  const style = opts.style ?? (lastTone ? lastTone.style : 0.3);
+  const stability = opts.stability ?? 0.4 + Math.random() * 0.2; // 0.40-0.60
+  const voiceId = opts.voiceId || VOICE_ID;
 
   const body = {
     text: script,
     model_id: 'eleven_multilingual_v2',
-    voice_settings: { stability, similarity_boost: 0.75, style, use_speaker_boost: true },
+    voice_settings: { stability, similarity_boost: 0.75, style, use_speaker_boost: true, ...(opts.speed ? { speed: opts.speed } : {}) },
   };
   const headers = { 'xi-api-key': ELEVENLABS_API_KEY, 'Content-Type': 'application/json' };
 
@@ -201,7 +204,7 @@ async function generateVoiceover(script) {
   // character is spoken -- used to sync on-screen captions to the voice.
   try {
     const res = await axios.post(
-      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/with-timestamps`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps`,
       body, { headers, timeout: 45000 }
     );
     fs.writeFileSync(audioPath, Buffer.from(res.data.audio_base64, 'base64'));
@@ -216,7 +219,7 @@ async function generateVoiceover(script) {
   let response;
   try {
     response = await axios.post(
-      `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
       body,
       { headers: { ...headers, Accept: 'audio/mpeg' }, responseType: 'arraybuffer', timeout: 30000 }
     );

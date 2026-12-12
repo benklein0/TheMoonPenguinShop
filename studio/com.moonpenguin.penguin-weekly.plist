@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Runs studio/weekly.sh every Sunday at 9pm. Installed by copying to
+     ~/Library/LaunchAgents/ and loading it with launchctl (see README). If the
+     Mac is asleep or off then, it runs as soon as it wakes. -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.moonpenguin.penguin-weekly</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/benklein/MoonPenguinPoster/studio/weekly.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>0</integer>
+    <key>Hour</key>
+    <integer>21</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/benklein/MoonPenguinPoster/tmp/penguin_weekly.launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/benklein/MoonPenguinPoster/tmp/penguin_weekly.launchd.log</string>
+</dict>
+</plist>

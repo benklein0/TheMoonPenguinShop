@@ -88,6 +88,17 @@ function ask(rl, question) {
     console.warn(`\n⚠️  TikTok granted "${body.scope}" without video.upload -- check the app's scopes before relying on this.`);
   }
 
+  // Show which TikTok account this is, so drafts don't go to the wrong one.
+  try {
+    const me = await fetch('https://open.tiktokapis.com/v2/user/info/?fields=display_name', {
+      headers: { Authorization: `Bearer ${body.access_token}` },
+    }).then(r => r.json());
+    const name = me.data?.user?.display_name;
+    if (name) console.log(`\nSigned in as the TikTok account: ${name}  (drafts will go to this account)`);
+  } catch {
+    // Only a confirmation; the token is still good.
+  }
+
   console.log('\n✅ Signed in. In Railway → your service → Variables, set:\n');
   console.log(`   TIKTOK_CLIENT_KEY    = ${clientKey}`);
   console.log('   TIKTOK_CLIENT_SECRET = (the secret you used above)');

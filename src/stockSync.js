@@ -25,12 +25,15 @@
 // products.json price). Each live product's price goes in the feed's
 // `prices` map, and shop.html overlays it the same way as sold-out status.
 //
-// This never touches docs/products.json or the main branch. It pushes a
-// small {updated, outOfStock: [slug, ...], prices: {slug: number}} file to a dedicated `stock`
-// branch via the GitHub Contents API (needs a GITHUB_TOKEN with Contents
-// read/write on this repo) -- same reasoning as Muse's hashtags branch:
-// zero risk to the live product data or a GitHub Pages rebuild, and
-// docs/shop.html fetches it client-side and overlays it onto inStock.
+// The feed is a small {updated, outOfStock: [slug, ...], soldOutIds, prices}
+// file on a dedicated `stock` branch (GitHub Contents API; needs a
+// GITHUB_TOKEN with Contents read/write on this repo), which docs/shop.html
+// fetches client-side and overlays onto inStock.
+//
+// When the listings come from the API, docs/products.json itself is also
+// rebuilt from them (src/catalog.js) and committed to main when it changed,
+// so new listings show up on the site and long-gone ones leave it. Commits
+// under docs/ don't redeploy the poster (watchPatterns in railway.toml).
 //
 // If the API is unavailable (not signed in, Etsy down), we fall back to
 // EtsyListingsDownload.csv at the repo root: Etsy's own "Download data"
@@ -46,6 +49,7 @@
 // on them would keep sold-out variants "in stock".
 const axios = require('axios');
 const { getEtsyAccessToken, hasEtsySignIn } = require('./etsyAuth');
+const { buildCatalog } = require('./catalog');
 const fs = require('fs');
 const path = require('path');
 
@@ -57,6 +61,7 @@ const LISTINGS_CSV_PATH = path.join(process.cwd(), 'EtsyListingsDownload.csv');
 const GITHUB_REPO = 'benklein0/TheMoonPenguinShop';
 const STOCK_BRANCH = 'stock';
 const STOCK_FILE_PATH = 'stock.json';
+const CATALOG_PATH = 'docs/products.json'; // on main, served by GitHub Pages
 const FEED_REFRESH_MS = 1000 * 60 * 60 * 24; // re-push unchanged feed daily (shop.html rejects >4 days)
 
 function normalizeTitle(t) {
@@ -104,14 +109,11 @@ function decodeEntities(s) {
     .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
-// Offset paging is only consistent if the sort order is. It isn't: many
-// listings share a created/updated timestamp (colour variants are made by
-// copying one listing), and Etsy orders ties differently from one request
-// to the next, so page 2 can repeat listings from page 1 while others fall
-// through the gap. Counting raw results hid that (duplicates made up the
-// numbers), and a different handful of products "sold out" every hour.
-// So: collect by listing_id, and if a pass comes up short, page through
-// again in other orders and merge until every listing has been seen.
+// Paging is by offset, and many listings share a timestamp (colour variants
+// are copies), so pages could in principle overlap or skip ties. Collect by
+// listing_id and, if a pass comes up short of Etsy's count, page again in
+// other orders and merge. (In practice one pass has always been complete;
+// what moves hour to hour is Etsy's own count of active listings.)
 const LISTING_PASSES = [
   { sort_on: 'created', sort_order: 'asc' },
   { sort_on: 'created', sort_order: 'desc' },
@@ -165,6 +167,7 @@ async function fetchActiveListings() {
       mainImage: main ? String(main.listing_image_id) : null,
       price: l.price ? l.price.amount / l.price.divisor : null,
       currency: l.price ? l.price.currency_code : null,
+      raw: l, // the full API listing, for rebuilding products.json (catalog.js)
     });
   }
   return listings;
@@ -310,6 +313,50 @@ async function pushStockFile(token, content) {
   return true;
 }
 
+// The site's products.json as it is on main right now (the deployed copy
+// here goes stale as soon as the catalog is republished).
+async function getPublishedCatalog(token) {
+  const res = await githubRequest('get', `https://api.github.com/repos/${GITHUB_REPO}/contents/${CATALOG_PATH}`, token, undefined, { ref: 'main' });
+  const text = Buffer.from(res.data.content, 'base64').toString('utf8');
+  return { sha: res.data.sha, text, products: JSON.parse(text) };
+}
+
+// Rebuilds products.json from the live listings and commits it to main when
+// it changed. Returns the catalog to build the stock feed from, or null to
+// keep using the current products.
+async function refreshCatalog(token, listings) {
+  let published;
+  try {
+    published = await getPublishedCatalog(token);
+  } catch (e) {
+    console.warn('⚠️  Catalog: could not read products.json from GitHub:', e.response?.data?.message || e.message);
+    return null;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const { catalog, stats } = buildCatalog(published.products, listings, today, { normalizeTitle, mainImageId, decodeEntities });
+  console.log(`🛍️  Catalog: ${catalog.length} products (${stats.kept} kept, ${stats.added} new, ${stats.held} recently sold out, ${stats.dropped} dropped)`);
+  // Never let a bad run gut the shop.
+  if (catalog.length < 20 || catalog.length < published.products.length * 0.5) {
+    console.warn(`⚠️  Catalog: ${catalog.length} products vs ${published.products.length} published -- looks wrong, not publishing`);
+    return null;
+  }
+  const text = JSON.stringify(catalog, null, 2) + '\n';
+  if (text === published.text) return catalog;
+  try {
+    await githubRequest('put', `https://api.github.com/repos/${GITHUB_REPO}/contents/${CATALOG_PATH}`, token, {
+      message: `Update shop catalog from Etsy (${catalog.length} products, ${stats.added} new, ${stats.dropped} removed)`,
+      content: Buffer.from(text).toString('base64'),
+      branch: 'main',
+      sha: published.sha,
+    });
+    console.log('✅ Catalog pushed to docs/products.json on main');
+  } catch (e) {
+    console.warn('⚠️  Catalog: failed to push products.json:', e.response?.data?.message || e.message);
+    return null; // the site still serves the old list, so the feed must match it
+  }
+  return catalog;
+}
+
 async function runStockSync() {
   if (!process.env.GITHUB_TOKEN) {
     console.warn('⚠️  Stock sync skipped: GITHUB_TOKEN not set');
@@ -356,6 +403,11 @@ async function runStockSync() {
   if (listings.length < minExpected) {
     console.warn(`⚠️  Stock sync: only found ${listings.length} active listings in ${source} (expected at least ${minExpected}) -- looks wrong, skipping this run`);
     return;
+  }
+
+  if (source === 'Etsy API') {
+    const catalog = await refreshCatalog(process.env.GITHUB_TOKEN, listings);
+    if (catalog) products = catalog;
   }
 
   const { outOfStock, soldOutIds, prices } = buildFeed(products, listings);

@@ -397,8 +397,9 @@ function getEtsySlug(title) {
 }
 
 function getEtsyUrl(product) {
-  // Best effort - link to shop search
-  return `https://www.etsy.com/shop/TheMoonPenguinShop`;
+  // products.json carries each product's Etsy listing link since it's
+  // rebuilt from the live listings; older entries fall back to the shop.
+  return product.etsyUrl || `https://www.etsy.com/shop/TheMoonPenguinShop`;
 }
 
 function filterProducts() {

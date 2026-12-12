@@ -1,5 +1,8 @@
 [build]
 builder = "nixpacks"
+# The hourly stock sync commits docs/products.json (the website) to main;
+# that mustn't redeploy the poster.
+watchPatterns = ["**", "!docs/**"]
 
 [deploy]
 startCommand = "npm start"

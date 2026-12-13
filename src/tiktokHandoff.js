@@ -18,6 +18,8 @@ const axios = require('axios');
 const { readState, writeState } = require('./state');
 const { deleteFromCloudinary } = require('./instagram');
 const { phoneNotifyEnabled, sendPhoneNotification } = require('./phoneNotify');
+const { makeTikTokCaption } = require('./tiktokCaption');
+const { matchTikTokProduct } = require('./tiktokShop');
 
 const HANDOFF_DAYS = 14;
 
@@ -42,18 +44,27 @@ async function keepForHandoff(publicId) {
   writeState('tiktok_handoff', [...kept.filter(k => k.at >= cutoff), { publicId, at: Date.now() }]);
 }
 
-async function notifyPhone({ title, videoUrl, listingUrl, text, inInbox }) {
+// Which TikTok Shop product to link, in words for the notification/email.
+function productLine(title, match) {
+  if (!match) return { line: `🛍️ Not in TikTok Shop yet: ${title}`, hasProduct: false };
+  if (match.exact) return { line: `🛍️ Link this TikTok product: ${match.product.title}`, hasProduct: true };
+  return {
+    line: `🛍️ Closest TikTok product: ${match.product.title}\n(Not the same piece: ${title} isn't in TikTok Shop yet.)`,
+    hasProduct: true,
+  };
+}
+
+// Two notifications: what to do and which product to link, then the caption
+// on its own so a long-press copies just the caption.
+async function notifyPhone({ title, videoUrl, listingUrl, text, product, inInbox }) {
   const how = inInbox
-    ? 'In TikTok: Inbox → System notifications → "Your video from MoonPenguinPoster is ready".'
+    ? 'In TikTok: Inbox → System notifications → "Your video from … is ready". Post, add a sound, link the product, paste the caption (next notification).'
     : `Save the video to your phone first: ${videoUrl}`;
   const message = [
     how,
     '',
-    `🛍️ Product to tag: ${title}`,
-    ...(listingUrl ? [listingUrl] : []),
-    '',
-    '📝 Caption:',
-    text,
+    product.line,
+    ...(listingUrl ? ['', `Etsy listing: ${listingUrl}`] : []),
   ].join('\n');
   const actions = [];
   if (!inInbox) actions.push({ action: 'view', label: 'Open video', url: videoUrl });
@@ -64,15 +75,19 @@ async function notifyPhone({ title, videoUrl, listingUrl, text, inInbox }) {
     clickUrl: inInbox ? undefined : videoUrl,
     actions,
   });
+  await sendPhoneNotification({ title: '📝 TikTok caption (long-press to copy)', message: text });
 }
 
 async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
-  const text = tiktokCaption(caption);
+  const match = matchTikTokProduct({ title });
+  const product = productLine(title, match);
+  console.log(`🛍️  TikTok Shop: ${match ? `${match.exact ? 'link' : 'closest'} "${match.product.title}"` : 'no matching product'}`);
+  const text = tiktokCaption(await makeTikTokCaption(caption, { title, hasProduct: product.hasProduct }));
   console.log(`🎵 TikTok handoff${inInbox ? ' (video is in the TikTok inbox)' : `: ${videoUrl}`}`);
 
   if (phoneNotifyEnabled()) {
     try {
-      await notifyPhone({ title, videoUrl, listingUrl, text, inInbox });
+      await notifyPhone({ title, videoUrl, listingUrl, text, product, inInbox });
       console.log('📱 TikTok handoff sent to your phone');
       return;
     } catch (err) {
@@ -89,7 +104,7 @@ async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
   const steps = inInbox
     ? `<ol>
          <li>Open TikTok and tap the notification (or Inbox) for the new draft.</li>
-         <li>Paste the caption below, add a sound if you like, and post.</li>
+         <li>Post, add a sound, link the product below, and paste the caption.</li>
        </ol>`
     : `<p><a href="${esc(videoUrl)}" style="font-size:18px;font-weight:bold">▶︎ Open the video</a></p>
        <ol>
@@ -106,7 +121,7 @@ async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
       subject: `🎵 Ready for TikTok: ${title}`,
       html: `<p>Today's reel is ready for TikTok${inInbox ? ' and waiting in your TikTok inbox' : ''}.</p>
         ${steps}
-        ${listingUrl ? `<p><b>Product to tag:</b> <a href="${esc(listingUrl)}">${esc(title)}</a></p>` : ''}
+        <p><b>${esc(product.line).replace(/\n/g, '<br>')}</b>${listingUrl ? ` (<a href="${esc(listingUrl)}">Etsy listing</a>)` : ''}</p>
         <p><b>Caption</b> (press and hold to copy):</p>
         <pre style="white-space:pre-wrap;font-family:inherit;background:#f5f0e8;padding:12px">${esc(text)}</pre>`,
     }, { headers: { Authorization: `Bearer ${RESEND_API_KEY}` }, timeout: 20000 });

@@ -902,7 +902,7 @@
       "handcrafted pill box"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -946,7 +946,7 @@
       "witchy gothic case"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Black"
     ],
@@ -1573,7 +1573,7 @@
       "lucky brass useful"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Green"
@@ -1711,7 +1711,7 @@
       "elegant pill case"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -1721,7 +1721,7 @@
     ],
     "listingId": 4638674296,
     "etsyUrl": "https://www.etsy.com/listing/4638674296/dragonfly-pill-box-gold-7-day-medicine",
-    "lastLive": "2026-12-12"
+    "lastLive": "2026-12-13"
   },
   {
     "id": 4583836988,
@@ -2950,7 +2950,7 @@
       "black enamel"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -5341,7 +5341,7 @@
     "description": "This decorative pill box is great for daily pills or vitamins, emergency meds or mints.\n\nThis stylish metal pill box has two compartments and a mirror inside.\n\nIt's travel-friendly and discreet.\n\nThe pill box arrives in fabric pouch and is ready to gift.\n\nThe pill box is embellished with a brass bee. This is inlaid in hand painted white glossy resin that gives it a flawless, expensive look.\n\nSIZE: 2.17\" x 1.5\" x 0.59\"",
     "price": 36,
     "currency": "USD",
-    "quantity": 7,
+    "quantity": 5,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/f40ffe/6778818255/il_fullxfull.6778818255_t9bl.jpg",
       "https://i.etsystatic.com/49661368/r/il/bfeade/6730796648/il_fullxfull.6730796648_r6tk.jpg",
@@ -5413,7 +5413,7 @@
       "sophisticated case"
     ],
     "materials": "Resin,metal",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -5835,7 +5835,7 @@
       "blue elephant"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Blue"
     ],
@@ -6150,7 +6150,7 @@
       "gothic edgy rocker"
     ],
     "materials": "Metal,Steel,Brass,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -6753,7 +6753,7 @@
       "pastel blue sun tin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",

@@ -9,12 +9,15 @@
 //
 // Email goes through Resend (resend.com, free tier): set RESEND_API_KEY and
 // NOTIFY_EMAIL (and RESEND_FROM_EMAIL once you've verified a domain there).
-// Without them the link and caption are only written to the logs.
+// With NTFY_TOPIC set (see phoneNotify.js) it comes as a phone notification
+// instead, with the product to tag and its Etsy link; email is then only the
+// fallback if the notification fails. Without either, it's only in the logs.
 // TIKTOK_HANDOFF=false turns this off.
 
 const axios = require('axios');
 const { readState, writeState } = require('./state');
 const { deleteFromCloudinary } = require('./instagram');
+const { phoneNotifyEnabled, sendPhoneNotification } = require('./phoneNotify');
 
 const HANDOFF_DAYS = 14;
 
@@ -39,9 +42,43 @@ async function keepForHandoff(publicId) {
   writeState('tiktok_handoff', [...kept.filter(k => k.at >= cutoff), { publicId, at: Date.now() }]);
 }
 
-async function sendHandoff({ title, videoUrl, caption, inInbox }) {
+async function notifyPhone({ title, videoUrl, listingUrl, text, inInbox }) {
+  const how = inInbox
+    ? 'In TikTok: Inbox → System notifications → "Your video from MoonPenguinPoster is ready".'
+    : `Save the video to your phone first: ${videoUrl}`;
+  const message = [
+    how,
+    '',
+    `🛍️ Product to tag: ${title}`,
+    ...(listingUrl ? [listingUrl] : []),
+    '',
+    '📝 Caption:',
+    text,
+  ].join('\n');
+  const actions = [];
+  if (!inInbox) actions.push({ action: 'view', label: 'Open video', url: videoUrl });
+  if (listingUrl) actions.push({ action: 'view', label: 'Open on Etsy', url: listingUrl });
+  await sendPhoneNotification({
+    title: `🎵 TikTok draft ready: ${title}`.slice(0, 200),
+    message,
+    clickUrl: inInbox ? undefined : videoUrl,
+    actions,
+  });
+}
+
+async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
   const text = tiktokCaption(caption);
   console.log(`🎵 TikTok handoff${inInbox ? ' (video is in the TikTok inbox)' : `: ${videoUrl}`}`);
+
+  if (phoneNotifyEnabled()) {
+    try {
+      await notifyPhone({ title, videoUrl, listingUrl, text, inInbox });
+      console.log('📱 TikTok handoff sent to your phone');
+      return;
+    } catch (err) {
+      console.warn(`⚠️  ${err.message} (sending the email instead)`);
+    }
+  }
 
   const { RESEND_API_KEY, NOTIFY_EMAIL } = process.env;
   if (!RESEND_API_KEY || !NOTIFY_EMAIL) {
@@ -69,6 +106,7 @@ async function sendHandoff({ title, videoUrl, caption, inInbox }) {
       subject: `🎵 Ready for TikTok: ${title}`,
       html: `<p>Today's reel is ready for TikTok${inInbox ? ' and waiting in your TikTok inbox' : ''}.</p>
         ${steps}
+        ${listingUrl ? `<p><b>Product to tag:</b> <a href="${esc(listingUrl)}">${esc(title)}</a></p>` : ''}
         <p><b>Caption</b> (press and hold to copy):</p>
         <pre style="white-space:pre-wrap;font-family:inherit;background:#f5f0e8;padding:12px">${esc(text)}</pre>`,
     }, { headers: { Authorization: `Bearer ${RESEND_API_KEY}` }, timeout: 20000 });

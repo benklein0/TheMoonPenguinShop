@@ -48,6 +48,11 @@ Email needs `RESEND_API_KEY` and `NOTIFY_EMAIL` (free at resend.com; until you
 verify a domain there, Resend only delivers to your own Resend account email).
 `TIKTOK_HANDOFF=false` turns the link + email off.
 
+To get it as a phone notification instead of an email (caption, the product
+to tag and its Etsy link): install the free ntfy app, subscribe to a topic name
+nobody could guess, and set `NTFY_TOPIC` to that name in Railway. Email is then
+only used if the notification fails.
+
 To connect TikTok drafts, see the setup notes at the top of
 `scripts/tiktok-auth.js`, then run it once and add `TIKTOK_CLIENT_KEY`,
 `TIKTOK_CLIENT_SECRET` and `TIKTOK_REFRESH_TOKEN` in Railway.

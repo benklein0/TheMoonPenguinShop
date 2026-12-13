@@ -108,7 +108,7 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
         keepUpload = true;
       }
       if (inInbox || keepUpload) {
-        await sendHandoff({ title: listing.title, videoUrl: upload.publicUrl, caption, inInbox });
+        await sendHandoff({ title: listing.title, videoUrl: upload.publicUrl, listingUrl: listing.listingUrl, caption, inInbox });
       }
     }
   } finally {

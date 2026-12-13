@@ -79,7 +79,8 @@ async function notifyPhone({ title, videoUrl, listingUrl, text, product, inInbox
 }
 
 async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
-  const match = matchTikTokProduct({ title });
+  const listingId = (String(listingUrl || '').match(/\/listing\/(\d+)/) || [])[1] || null;
+  const match = matchTikTokProduct({ title, listingId });
   const product = productLine(title, match);
   console.log(`🛍️  TikTok Shop: ${match ? `${match.exact ? 'link' : 'closest'} "${match.product.title}"` : 'no matching product'}`);
   const text = tiktokCaption(await makeTikTokCaption(caption, { title, hasProduct: product.hasProduct }));

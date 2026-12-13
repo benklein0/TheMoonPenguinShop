@@ -84,6 +84,7 @@ function main() {
   const nameCol = header.findIndex(isName);
   const idCol = header.findIndex(h => /^product[ _]?id$/i.test(h));
   const statusCol = header.findIndex(h => /status/i.test(h));
+  const skuCol = header.findIndex(h => /seller[ _]?sku/i.test(h));
 
   // A filled-in bulk-upload template (field keys like product_name in row 1)
   // has 5 rows of instructions and an example before the products.
@@ -95,7 +96,12 @@ function main() {
     // Skip filler rows (descriptions of each column) and blank rows.
     if (!title || title.length < 4 || /^(product name|required|optional)/i.test(title)) continue;
     const key = id || title.toLowerCase();
-    if (!byKey.has(key)) byKey.set(key, { id: id || null, title, status: statusCol >= 0 ? String(r[statusCol] || '').trim() : null });
+    // Seller SKUs made from Etsy look like ETSY-<listing number> (variations add -1C etc.).
+    const sku = skuCol >= 0 ? String(r[skuCol] || '').trim() : '';
+    const etsyId = (sku.match(/ETSY-(\d+)/i) || [])[1] || null;
+    const prev = byKey.get(key);
+    if (!prev) byKey.set(key, { id: id || null, title, etsyListingId: etsyId, status: statusCol >= 0 ? String(r[statusCol] || '').trim() : null });
+    else if (!prev.etsyListingId && etsyId) prev.etsyListingId = etsyId;
   }
   const products = [...byKey.values()];
   if (!products.length) {

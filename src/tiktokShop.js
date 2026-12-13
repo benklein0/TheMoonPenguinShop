@@ -71,8 +71,15 @@ const colorsOf = f => [...f.motifs].filter(m => COLORS.has(m)).sort().join(',');
 // Returns { product, score, exact } or null when nothing is close.
 // exact: very close and the same colors (a pink and a blue version of the
 // same design are different products).
-function matchTikTokProduct({ title, charm = [] }, products = loadTikTokProducts()) {
-  if (!products.length || !title) return null;
+// listingId: the Etsy listing number. TikTok products whose Seller SKU is
+// ETSY-<that number> are the same piece, no guessing needed.
+function matchTikTokProduct({ title, charm = [], listingId = null }, products = loadTikTokProducts()) {
+  if (!products.length) return null;
+  if (listingId) {
+    const same = products.find(p => p.etsyListingId && String(p.etsyListingId) === String(listingId));
+    if (same) return { product: same, score: 1, exact: true };
+  }
+  if (!title) return null;
   const want = features(title, charm);
   let best = null;
   for (const p of products) {
@@ -88,7 +95,7 @@ function matchTikTokProduct({ title, charm = [] }, products = loadTikTokProducts
 // Etsy catalog products that have no close TikTok Shop product.
 function missingFromTikTok(catalog, products = loadTikTokProducts()) {
   return catalog.filter(c => {
-    const m = matchTikTokProduct({ title: c.title, charm: c.charm || [] }, products);
+    const m = matchTikTokProduct({ title: c.title, charm: c.charm || [], listingId: c.listingId || c.id }, products);
     return !m || !m.exact;
   });
 }

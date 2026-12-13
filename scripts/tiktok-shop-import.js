@@ -65,20 +65,16 @@ function readCsv(file) {
   return rows;
 }
 
-function main() {
-  const file = process.argv[2];
-  if (!file) {
-    console.error('Usage: node scripts/tiktok-shop-import.js <TikTok Shop export .xlsx or .csv>');
-    process.exit(1);
-  }
+// Reads one export file into products, keyed so duplicates across files merge.
+function readProducts(file, byKey) {
   const rows = /\.xlsx$/i.test(file) ? readXlsx(file) : readCsv(file);
 
   // Exports can have a few header rows; use the first one naming a product name column.
   const isName = h => /^product[ _]?name$|^product[ _]?title$|^title$/i.test(String(h).trim());
   const headerAt = rows.findIndex(r => r.some(isName));
   if (headerAt < 0) {
-    console.error('Could not find a "Product name" column. Headers seen:', (rows[0] || []).slice(0, 15).join(' | '));
-    process.exit(1);
+    console.warn(`⚠️  ${path.basename(file)}: no "Product name" column. Headers seen: ${(rows[0] || []).slice(0, 15).join(' | ')}`);
+    return 0;
   }
   const header = rows[headerAt].map(h => String(h).trim());
   const nameCol = header.findIndex(isName);
@@ -86,31 +82,54 @@ function main() {
   const statusCol = header.findIndex(h => /status/i.test(h));
   const skuCol = header.findIndex(h => /seller[ _]?sku/i.test(h));
 
-  // A filled-in bulk-upload template (field keys like product_name in row 1)
-  // has 5 rows of instructions and an example before the products.
-  const firstData = /_/.test(header[nameCol]) ? headerAt + 6 : headerAt + 1;
-  const byKey = new Map();
-  for (const r of rows.slice(firstData)) {
+  let n = 0;
+  for (const r of rows.slice(headerAt + 1)) {
     const title = String(r[nameCol] || '').trim();
     const id = idCol >= 0 ? String(r[idCol] || '').trim() : '';
-    // Skip filler rows (descriptions of each column) and blank rows.
-    if (!title || title.length < 4 || /^(product name|required|optional)/i.test(title)) continue;
+    const sku = skuCol >= 0 ? String(r[skuCol] || '').trim() : '';
+    // Templates have rows of column descriptions and an example before the
+    // products; real products have a numeric product id or an ETSY- SKU.
+    if (!title || title.length < 4) continue;
+    if (!/^\d{6,}$/.test(id) && !/ETSY-\d+/i.test(sku)) continue;
     const key = id || title.toLowerCase();
     // Seller SKUs made from Etsy look like ETSY-<listing number> (variations add -1C etc.).
-    const sku = skuCol >= 0 ? String(r[skuCol] || '').trim() : '';
     const etsyId = (sku.match(/ETSY-(\d+)/i) || [])[1] || null;
     const prev = byKey.get(key);
-    if (!prev) byKey.set(key, { id: id || null, title, etsyListingId: etsyId, status: statusCol >= 0 ? String(r[statusCol] || '').trim() : null });
+    if (!prev) { byKey.set(key, { id: id || null, title, etsyListingId: etsyId, status: statusCol >= 0 ? String(r[statusCol] || '').trim() || null : null }); n++; }
     else if (!prev.etsyListingId && etsyId) prev.etsyListingId = etsyId;
   }
+  console.log(`   ${path.basename(path.dirname(file))}/${path.basename(file)}: ${n} products`);
+  return n;
+}
+
+// Arguments can be files or folders (an unzipped export holds several files).
+function exportFiles(args) {
+  const out = [];
+  for (const a of args) {
+    if (fs.statSync(a).isDirectory()) {
+      for (const f of fs.readdirSync(a).sort()) if (/\.(xlsx|csv)$/i.test(f) && !f.startsWith('~$')) out.push(path.join(a, f));
+    } else out.push(a);
+  }
+  return out;
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  if (!args.length) {
+    console.error('Usage: node scripts/tiktok-shop-import.js <export .xlsx/.csv files or folders>...');
+    process.exit(1);
+  }
+  const byKey = new Map();
+  for (const f of exportFiles(args)) readProducts(f, byKey);
   const products = [...byKey.values()];
   if (!products.length) {
-    console.error('No products found in that file.');
+    console.error('No products found in those files.');
     process.exit(1);
   }
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, JSON.stringify({ importedAt: new Date().toISOString(), source: path.basename(file), products }, null, 2) + '\n');
-  console.log(`✅ Saved ${products.length} TikTok Shop products to tiktok-shop/products.json`);
+  fs.writeFileSync(OUT, JSON.stringify({ importedAt: new Date().toISOString(), products }, null, 2) + '\n');
+  const linked = products.filter(p => p.etsyListingId).length;
+  console.log(`✅ Saved ${products.length} TikTok Shop products (${linked} with an Etsy listing number) to tiktok-shop/products.json`);
   console.log('   Commit and push that file so the poster on Railway uses it.');
 }
 

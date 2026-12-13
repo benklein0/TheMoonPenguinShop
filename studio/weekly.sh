@@ -25,8 +25,13 @@ exec >>"$LOG" 2>&1
 echo
 echo "=== $(date) weekly penguin run ${1:-} ==="
 
+# Phone push via ntfy (https://ntfy.sh): subscribe to NTFY_TOPIC from .env in the ntfy app.
+NTFY_TOPIC=$(grep -E '^NTFY_TOPIC=' "$ROOT/.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"'"'"' \r')
 notify() {
   /usr/bin/osascript -e "display notification \"$1\" with title \"Moon Penguin\"" >/dev/null 2>&1 || true
+  if [ -n "$NTFY_TOPIC" ]; then
+    curl -s -m 20 -H "Title: Moon Penguin" -H "Tags: penguin" --data-binary "$1" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null 2>&1 || true
+  fi
 }
 fail() {
   echo "FAILED: $1"

@@ -82,6 +82,16 @@ async function sendToTikTokInbox(videoPath) {
     const auth = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8' };
     const size = fs.statSync(videoPath).size;
 
+    // Name the signed-in account in the logs, so a draft that seems to go
+    // missing can be traced to the account it actually went to.
+    try {
+      const me = await axios.get(`${API}/user/info/?fields=display_name`, { headers: auth, timeout: 10000 });
+      const name = me.data?.data?.user?.display_name;
+      if (name) console.log(`🎵 TikTok account: ${name}`);
+    } catch (e) {
+      console.warn(`⚠️  Couldn't look up the TikTok account name (${apiError(e)})`);
+    }
+
     console.log('🎵 Sending reel to the TikTok inbox...');
     const init = await axios.post(`${API}/post/publish/inbox/video/init/`, {
       source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 },
@@ -98,7 +108,7 @@ async function sendToTikTokInbox(videoPath) {
       const st = await axios.post(`${API}/post/publish/status/fetch/`, { publish_id: publishId }, { headers: auth, timeout: 20000 });
       const { status, fail_reason: reason } = st.data.data || {};
       if (status === 'SEND_TO_USER_INBOX' || status === 'PUBLISH_COMPLETE') {
-        console.log('✅ Reel is in the TikTok inbox');
+        console.log(`✅ Reel is in the TikTok inbox (TikTok status ${status}, publish id ${publishId})`);
         return publishId;
       }
       if (status === 'FAILED') throw new Error(`TikTok processing failed: ${reason || 'no reason given'}`);

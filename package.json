@@ -9,12 +9,13 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.20.0",
+    "@elevenlabs/elevenlabs-js": "^2.82.0",
     "axios": "^1.6.0",
-    "node-cron": "^3.0.3",
-    "rss-parser": "^3.13.0",
-    "sharp": "^0.33.0",
+    "dotenv": "^16.3.1",
     "fluent-ffmpeg": "^2.1.2",
     "form-data": "^4.0.0",
-    "dotenv": "^16.3.1"
+    "node-cron": "^3.0.3",
+    "rss-parser": "^3.13.0",
+    "sharp": "^0.33.0"
   }
 }

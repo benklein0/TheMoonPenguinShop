@@ -58,7 +58,7 @@ function productLine(title, match) {
 // on its own so a long-press copies just the caption.
 async function notifyPhone({ title, videoUrl, listingUrl, text, product, inInbox }) {
   const how = inInbox
-    ? 'In TikTok: Inbox → System notifications → "Your video from … is ready". Post, add a sound, link the product, paste the caption (next notification).'
+    ? 'In TikTok: Inbox → System notifications → "Your video from … is ready". Post, link the product, paste the caption (next notification).'
     : `Save the video to your phone first: ${videoUrl}`;
   const message = [
     how,
@@ -104,7 +104,7 @@ async function sendHandoff({ title, videoUrl, listingUrl, caption, inInbox }) {
   const steps = inInbox
     ? `<ol>
          <li>Open TikTok and tap the notification (or Inbox) for the new draft.</li>
-         <li>Post, add a sound, link the product below, and paste the caption.</li>
+         <li>Post, link the product below, and paste the caption.</li>
        </ol>`
     : `<p><a href="${esc(videoUrl)}" style="font-size:18px;font-weight:bold">▶︎ Open the video</a></p>
        <ol>

@@ -51,7 +51,16 @@ verify a domain there, Resend only delivers to your own Resend account email).
 To get it as a phone notification instead of an email (caption, the product
 to tag and its Etsy link): install the free ntfy app, subscribe to a topic name
 nobody could guess, and set `NTFY_TOPIC` to that name in Railway. Email is then
-only used if the notification fails.
+only used if the notification fails. It comes as two notifications: what to
+do and which TikTok Shop product to link, then a short TikTok version of the
+caption on its own (long-press to copy).
+
+**TikTok Shop products.** So the notification can name the right product to
+link, export your products from Seller Center (Products → Manage products →
+Export) and run `node scripts/tiktok-shop-import.js <export.xlsx>`, then
+commit `tiktok-shop/products.json`. Re-run it when you add products.
+`node scripts/tiktok-shop-sheet.js` lists the Etsy products not in TikTok Shop
+yet, in bulk-upload columns (`tmp/tiktok-shop-to-add.csv`).
 
 To connect TikTok drafts, see the setup notes at the top of
 `scripts/tiktok-auth.js`, then run it once and add `TIKTOK_CLIENT_KEY`,
@@ -166,5 +175,7 @@ The Instagram access token expires every ~60 days. When it does:
 
 ## Music tracks
 
-Tracks `1.mp3` through `7.mp3` in the repo root are randomly selected for each Reel.
-Add more mp3 files named `8.mp3`, `9.mp3` etc. to expand the library.
+Numbered tracks (`1.mp3`, `2.mp3`...) in the repo root are randomly selected for each Reel.
+`node scripts/make-music.js` makes a set with ElevenLabs Music (licensed for
+business use on a paid plan, so TikTok and Instagram can use the video's own
+audio); listen in `tmp/music_new/`, then `--install` replaces the tracks.

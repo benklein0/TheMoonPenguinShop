@@ -35,7 +35,9 @@ fail() {
 }
 
 cd "$ROOT" || fail "project folder missing"
-git fetch -q origin || fail "git fetch"
+# Retry: another git process (e.g. an editor or the main checkout) can hold the ref lock briefly.
+fetch() { for i in 1 2 3 4 5; do git fetch -q origin && return 0; echo "fetch failed, retry $i"; sleep 20; done; return 1; }
+fetch || fail "git fetch"
 
 # Fresh clean checkout of origin/main, detached so no local branch is involved.
 if [ -d "$WT/.git" ] || [ -f "$WT/.git" ]; then
@@ -74,6 +76,6 @@ for attempt in 1 2 3; do
     exit 0
   fi
   echo "push rejected (attempt $attempt), rebasing on origin/main"
-  git fetch -q origin && git rebase -q origin/main || fail "rebase"
+  fetch && git rebase -q origin/main || fail "rebase"
 done
 fail "push"

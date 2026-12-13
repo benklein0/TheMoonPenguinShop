@@ -86,7 +86,7 @@ itself is built by `blender/penguin_scene.py`.
 **Weekly batch:** `studio/weekly.sh` renders 7 videos (one a day) and pushes
 them to GitHub's main on its own, from a clean checkout in
 `tmp/penguin_publish`, so uncommitted work in your folder is never touched.
-launchd runs it every Sunday at 9pm (or as soon as the Mac wakes after that):
+launchd runs it every Sunday at 10am (or as soon as the Mac wakes after that; a calendar reminder says to open the laptop and leave it open for ~3 hours):
 
 ```bash
 cp studio/com.moonpenguin.penguin-weekly.plist ~/Library/LaunchAgents/

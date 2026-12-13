@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Runs studio/weekly.sh every Sunday at 9pm. Installed by copying to
+<!-- Runs studio/weekly.sh every Sunday at 10am. Installed by copying to
      ~/Library/LaunchAgents/ and loading it with launchctl (see README). If the
      Mac is asleep or off then, it runs as soon as it wakes. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -17,7 +17,7 @@
     <key>Weekday</key>
     <integer>0</integer>
     <key>Hour</key>
-    <integer>21</integer>
+    <integer>10</integer>
     <key>Minute</key>
     <integer>0</integer>
   </dict>

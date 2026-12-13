@@ -5,7 +5,11 @@
 //
 //   TIKTOK_CLIENT_KEY=... TIKTOK_CLIENT_SECRET=... node scripts/tiktok-auth.js
 //
-// (or run it bare and paste the two values when asked). It opens TikTok's
+// (or run it bare and paste the two values when asked). Add --save to keep
+// the sign-in in data/tiktok_token.json (where src/tiktok.js looks) instead
+// of printing the token: for screen recordings, and for
+// scripts/tiktok-send-test.js on this computer.
+// It opens TikTok's
 // "allow access" page; you approve, TikTok sends you to
 // themoonpenguinshop.com/tiktok-callback.html, and you paste the code shown
 // there back in here. The script prints a TIKTOK_REFRESH_TOKEN to put in
@@ -24,7 +28,12 @@
 
 const crypto = require('crypto');
 const readline = require('readline');
+const fs = require('fs');
+const path = require('path');
 const { execFile } = require('child_process');
+
+const SAVE = process.argv.includes('--save');
+const TOKEN_FILE = path.join(__dirname, '..', 'data', 'tiktok_token.json');
 
 const REDIRECT_URI = 'https://themoonpenguinshop.com/tiktok-callback.html';
 const SCOPES = ['user.info.basic', 'video.upload'];
@@ -97,6 +106,18 @@ function ask(rl, question) {
     if (name) console.log(`\nSigned in as the TikTok account: ${name}  (drafts will go to this account)`);
   } catch {
     // Only a confirmation; the token is still good.
+  }
+
+  if (SAVE) {
+    // Same shape src/tiktok.js saves; seed_refresh null so an empty
+    // TIKTOK_REFRESH_TOKEN doesn't replace it.
+    fs.mkdirSync(path.dirname(TOKEN_FILE), { recursive: true });
+    fs.writeFileSync(TOKEN_FILE, JSON.stringify({
+      access_token: body.access_token, refresh_token: body.refresh_token,
+      expires_at: Date.now() + (body.expires_in || 0) * 1000 - 60000, seed_refresh: null,
+    }, null, 2));
+    console.log(`\n✅ Signed in. Saved to ${path.relative(process.cwd(), TOKEN_FILE)} (not shown here).`);
+    process.exit(0);
   }
 
   console.log('\n✅ Signed in. In Railway → your service → Variables, set:\n');

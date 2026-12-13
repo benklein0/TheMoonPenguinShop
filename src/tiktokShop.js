@@ -92,6 +92,27 @@ function matchTikTokProduct({ title, charm = [], listingId = null }, products = 
   return { ...best, exact };
 }
 
+// The other direction: which Etsy catalog listing a TikTok product is, from
+// its title (for TikTok products whose Seller SKU isn't ETSY-<listing>).
+// Returns { item, score, exact } or null. exact is false when another
+// listing scores about as well (two versions of one design), so a sold one
+// isn't mistaken for its in-stock twin.
+function matchEtsyListing(title, catalog) {
+  // The same title, word for word, is that listing (TikTok copies were made from Etsy).
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const same = catalog.filter(c => norm(c.title) === norm(title));
+  if (same.length === 1) return { item: same[0], score: 1, exact: true };
+  const want = features(title);
+  const scored = catalog.map(c => {
+    const f = features(c.title, c.charm || []);
+    return { item: c, score: score(want, f), sameColors: colorsOf(want) === colorsOf(features(c.title)) };
+  }).sort((a, b) => b.score - a.score);
+  const [best, next] = scored;
+  if (!best || best.score < 0.55) return null;
+  const clear = !next || best.score - next.score >= 0.1;
+  return { item: best.item, score: best.score, exact: best.score >= 0.85 && best.sameColors && clear };
+}
+
 // Etsy catalog products that have no close TikTok Shop product.
 function missingFromTikTok(catalog, products = loadTikTokProducts()) {
   return catalog.filter(c => {
@@ -100,4 +121,4 @@ function missingFromTikTok(catalog, products = loadTikTokProducts()) {
   });
 }
 
-module.exports = { matchTikTokProduct, missingFromTikTok, loadTikTokProducts, features };
+module.exports = { matchTikTokProduct, matchEtsyListing, missingFromTikTok, loadTikTokProducts, features };

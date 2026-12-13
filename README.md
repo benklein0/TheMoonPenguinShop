@@ -62,6 +62,15 @@ commit `tiktok-shop/products.json`. Re-run it when you add products.
 `node scripts/tiktok-shop-sheet.js` lists the Etsy products not in TikTok Shop
 yet, in bulk-upload columns (`tmp/tiktok-shop-to-add.csv`).
 
+**Keeping TikTok Shop in step with Etsy.** Every piece is one of a kind, so
+when it sells on Etsy it has to come off TikTok. In Seller Center select all
+products → Batch edit → All information → download (a fresh file each time),
+then run `node scripts/tiktok-shop-sync.js ~/Downloads/Tiktoksellercenter_batchedit_*.xlsx`
+and upload the `-synced.xlsx` files from `tmp/tiktok-shop-sync/`. Sold or
+removed pieces are set Deactivated, restocked ones Live; `--prices` also
+copies Etsy prices. `report.csv` there lists what changed and what couldn't
+be matched.
+
 To connect TikTok drafts, see the setup notes at the top of
 `scripts/tiktok-auth.js`, then run it once and add `TIKTOK_CLIENT_KEY`,
 `TIKTOK_CLIENT_SECRET` and `TIKTOK_REFRESH_TOKEN` in Railway.

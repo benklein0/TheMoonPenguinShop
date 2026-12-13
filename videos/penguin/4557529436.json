@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4557529436",
+    "_listingId": "4557529436",
+    "title": "Moon Pill Case: Stainless Steel Storage Case with Black Resin Inlay",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4557529436/moon-pill-case-stainless-steel-storage?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/9f21d5/8442580417/il_fullxfull.8442580417_m20k.jpg",
+    "description": "34.00 USD\nThis stylish pill box is perfect for daily pills and vitamins, emergency meds or mints.\nIt also makes a great tooth fairy box.\nThis little celestial themed pill box has a push button latch and three compartments.\nIt's a travel-friendly, discreet little box to keep small things safe.\nIt makes a great gift!\nThe round metal pill box arrives in fabric pouch and is ready to give or keep.\nThe pill case is embellished with a silver crescent moon. This is inlaid in hand painted black resin. The pillbox has a polished chrome look.\nSIZE: 2” diameter x 1/2”\nI’ll be making more decorative objects embellished with high gloss resin that gives a durable and flawless finish."
+  },
+  "script": "Before this moon leaves my workbench, it gets one last polish. It's handmade, with hand painted black resin around a silver crescent. Three little compartments, a push button latch, and a fabric pouch for the trip. Pills, vitamins, mints, or a tooth fairy's treasure. Grab yours, link in bio.",
+  "tag": "PACKING ORDERS",
+  "format": "packing",
+  "look": {
+    "sky": "sunset",
+    "wall": "#b9785e",
+    "floor": "#6b5148",
+    "props": "parcels",
+    "hat": "none",
+    "neck": "scarf",
+    "glasses": false,
+    "accent": "#c9564b",
+    "seed": 586234
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-13T19:44:13.667Z"
+}

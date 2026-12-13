@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4639367913",
+    "_listingId": "4639367913",
+    "title": "Bee Pocket Mirror: Compact with Black Resin Inlay and Brass Bumblebee",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4639367913/bee-pocket-mirror-compact-with-black?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/81a0f8/9033816786/il_fullxfull.9033816786_566m.jpg",
+    "description": "44.00 USD\nThis luxurious pocket mirror is 2.75 inches in diameter. It has brass bumblebee embedded in luxurious glossy hand painted black resin. It fits easily into your purse or pocket for on-the-go makeup touch ups.\nThis compact mirror is a stylish, discreet and useful accessory for the woman or man who has everything.\nIt has two mirrors inside and a snap closure.\nItem is perfect for birthday gifts, teacher gifts, stocking stuffers, gifts for mom, gifts for women, gifts for her and bridesmaid gifts.\nMessage me for custom orders. I can recreate this design in a multitude of colors."
+  },
+  "script": "POV: you ordered the Bee Pocket Mirror. First, I check every handmade detail: the brass bumblebee, glossy black resin, both mirrors, that satisfying snap. Then I wrap it snug, like a penguin in a parka. Off it flies to your door, buzzing. Grab yours, link in bio.",
+  "tag": "POV: YOU ORDERED",
+  "format": "pov_order",
+  "look": {
+    "sky": "day",
+    "wall": "#8fa68e",
+    "floor": "#b8a88f",
+    "props": "parcels",
+    "hat": "beret",
+    "neck": "none",
+    "glasses": false,
+    "accent": "#3f8f8a",
+    "seed": 17102
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-13T19:25:35.430Z"
+}

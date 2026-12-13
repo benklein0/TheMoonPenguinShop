@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4583182107",
+    "_listingId": "4583182107",
+    "title": "Horseshoe Pocket Mirror: Green Resin Compact Mirror with Lucky Horseshoe",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4583182107/horseshoe-pocket-mirror-green-resin?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/c40b6c/8630530395/il_fullxfull.8630530395_ds7l.jpg",
+    "description": "44.00 USD\nThis luxurious pocket mirror is 2.75 inches in diameter. It has a brass horseshoe inlaid in glossy hand painted, bright green resin. It fits easily into your purse or pocket for on-the-go makeup touch ups. it’s a beauty tool and a lucky charm in one!\nThis compact mirror is a stylish, discreet and useful accessory for the woman or man who has everything.\nIt has two mirrors inside and a snap closure. One of the mirrors is a magnifier.\nItem is perfect for birthday gifts, teacher gifts, stocking stuffers, gifts for mom, gifts for women, gifts for her and bridesmaid gifts.\nIt’s also a good gift for horse lovers and those who need a little luck, or the luck o the Irish.\nMessage me for custom orders. I can recreate this design in a multitude of colors."
+  },
+  "script": "Luck should never be rushed, so I'm still up polishing this horseshoe. It's real brass, set in bright green resin I hand painted myself. Inside are two mirrors, and one magnifies. Every piece is handmade right here at my little bench. Want a pocketful of luck? Link in bio.",
+  "tag": "LATE NIGHT LUCK",
+  "format": "night_shift",
+  "look": {
+    "sky": "rain",
+    "wall": "#3c4a52",
+    "floor": "#454c55",
+    "props": "craft",
+    "hat": "beanie",
+    "neck": "scarf",
+    "glasses": false,
+    "accent": "#e48fa6",
+    "seed": 732713
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-13T18:08:22.888Z"
+}

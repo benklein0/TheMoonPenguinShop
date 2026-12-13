@@ -346,7 +346,7 @@
       "handcrafted pill box"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -882,7 +882,7 @@
       "cobalt container"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Blue"
     ],
@@ -6057,7 +6057,7 @@
       "Cupid cherub angel"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Red"
     ],

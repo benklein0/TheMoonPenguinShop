@@ -2263,7 +2263,7 @@
       "stylish useful"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "White"
@@ -4101,7 +4101,7 @@
       "Christmas Xmas gift"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Blue",
@@ -6560,7 +6560,7 @@
       "trinket nightstand"
     ],
     "materials": "Metal,Steel,Brass,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue"

@@ -2632,7 +2632,7 @@
       "pale bunny rabbit"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Blue",
@@ -2695,7 +2695,7 @@
     "description": "This luxurious pocket mirror is 2.75 inches in diameter. It has a silver tone metal crescent moon and star embedded in glossy hand painted, jet black resin on top. It fits easily into your purse or pocket for on-the-go makeup touch ups.\n\nThis compact mirror is a stylish, discreet and useful accessory for the person who has everything.\n\nIt has two mirrors inside (one is a magnifier) and a snap closure.\n\nItem is perfect for birthday gifts, teacher gifts, stocking stuffers, gifts for mom, gifts for women, gifts for her and bridesmaid gifts.\n\nMessage me for custom orders. I can recreate this design in a multitude of colors.",
     "price": 44,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/c3b506/8437564847/il_fullxfull.8437564847_5r88.jpg",
       "https://i.etsystatic.com/49661368/r/il/fe88f8/8437564839/il_fullxfull.8437564839_65ox.jpg",
@@ -2766,7 +2766,7 @@
       "epoxy bright luxury"
     ],
     "materials": "resin,metal,mirror,brass",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Red"
@@ -2907,7 +2907,7 @@
       "cherry red bag charm"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Red",
@@ -3045,7 +3045,7 @@
       "Ruby red bunny"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Red"
@@ -6560,7 +6560,7 @@
       "trinket nightstand"
     ],
     "materials": "Metal,Steel,Brass,Resin,Mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Blue"
@@ -7209,7 +7209,7 @@
       "pastel blue sun tin"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Blue",

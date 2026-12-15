@@ -2334,7 +2334,7 @@
       "Ireland lucky charm"
     ],
     "materials": "Metal,Brass,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Green"
@@ -2654,7 +2654,7 @@
       "gold tone metal tin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue"

@@ -1658,7 +1658,7 @@
       "handcrafted pill box"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"
@@ -2237,7 +2237,7 @@
       "mirror for purse"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Red"
@@ -2247,7 +2247,7 @@
     ],
     "listingId": 4584621247,
     "etsyUrl": "https://www.etsy.com/listing/4584621247/rose-compact-mirror-red-resin-pocket",
-    "lastLive": "2026-12-13"
+    "lastLive": "2026-12-15"
   },
   {
     "id": 4637273563,
@@ -2653,7 +2653,7 @@
       "silver serpent"
     ],
     "materials": "resin,metal",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Black"
@@ -2663,7 +2663,7 @@
     ],
     "listingId": 4458514043,
     "etsyUrl": "https://www.etsy.com/listing/4458514043/silver-snake-pocket-mirror-black-resin",
-    "lastLive": "2026-12-14"
+    "lastLive": "2026-12-15"
   },
   {
     "id": 4590135528,
@@ -3021,7 +3021,7 @@
       "celestial midnight"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Silver",
@@ -3032,7 +3032,7 @@
     ],
     "listingId": 4556857128,
     "etsyUrl": "https://www.etsy.com/listing/4556857128/crescent-moon-pocket-mirror-silver-metal",
-    "lastLive": "2026-12-14"
+    "lastLive": "2026-12-15"
   },
   {
     "id": 4443714491,
@@ -6216,7 +6216,7 @@
       "compact mirror case"
     ],
     "materials": "Resin,metal,brass",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Red"
@@ -6860,7 +6860,7 @@
       "trinket nightstand"
     ],
     "materials": "Metal,Steel,Brass,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue"
@@ -6870,7 +6870,7 @@
     ],
     "listingId": 4446077165,
     "etsyUrl": "https://www.etsy.com/listing/4446077165/gold-sun-pill-case-navy-blue-7-day",
-    "lastLive": "2026-12-14"
+    "lastLive": "2026-12-15"
   },
   {
     "id": 66,
@@ -7277,7 +7277,7 @@
       "bridesmaid keepsake"
     ],
     "materials": "resin,metal,mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "White"
     ],

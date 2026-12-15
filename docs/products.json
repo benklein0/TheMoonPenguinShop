@@ -7090,7 +7090,7 @@
       "handmade epoxy"
     ],
     "materials": "Resin,brass stamping,metal,mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Black"
     ],

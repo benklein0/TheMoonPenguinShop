@@ -358,11 +358,11 @@
     "currency": "USD",
     "quantity": 1,
     "images": [
+      "https://i.etsystatic.com/49661368/r/il/09bb66/8208867688/il_fullxfull.8208867688_8cl8.jpg",
       "https://i.etsystatic.com/49661368/r/il/13ab11/8260165007/il_fullxfull.8260165007_qyd5.jpg",
       "https://i.etsystatic.com/49661368/r/il/7113ca/8263000833/il_fullxfull.8263000833_jjwj.jpg",
       "https://i.etsystatic.com/49661368/r/il/0d268a/8256791301/il_fullxfull.8256791301_2bau.jpg",
       "https://i.etsystatic.com/49661368/r/il/276967/8256791309/il_fullxfull.8256791309_ct84.jpg",
-      "https://i.etsystatic.com/49661368/r/il/09bb66/8208867688/il_fullxfull.8208867688_8cl8.jpg",
       "https://i.etsystatic.com/49661368/r/il/7629cf/8208867692/il_fullxfull.8208867692_adv0.jpg",
       "https://i.etsystatic.com/49661368/r/il/f6c2c1/8256791283/il_fullxfull.8256791283_a27w.jpg",
       "https://i.etsystatic.com/49661368/r/il/437583/8208867674/il_fullxfull.8208867674_au3z.jpg",
@@ -1400,8 +1400,8 @@
   {
     "id": 4299766242,
     "slug": "celestial-medicine-box-brass-sun-on-white-resin-pill-case",
-    "title": "Celestial Medicine Box: Brass Sun on White Resin Pill Case",
-    "description": "This stylish pill box is perfect for daily pills and vitamins, emergency meds or mints.\nIt also makes a great tooth fairy box.\n\nThis little metal pill box has a push button latch. It closes with a satisfying click!\n\nIt's a travel-friendly, discreet little box to keep small things safe.\n\nThe round metal pill box, embellished with a happy sun set on white resin, arrives in fabric pouch and is ready to give or keep.\n\nThe pill box has a polished brass look.\n\nSIZE: 2” diameter x 1/2”\n\nI’ll be making more decorative objects embellished with high gloss resin — a durable and flawless finish.",
+    "title": "Celestial Pill Box: Brass Sun on White Resin 3-section Case",
+    "description": "This stylish pill box is perfect for daily pills and vitamins, emergency meds or mints.\nIt also makes a great tooth fairy box.\n\nThis little metal pill box has a push button latch and three compartments. It closes with a satisfying click!\n\nIt's a travel-friendly, discreet little box to keep small things safe.\n\nThe round metal pill box, embellished with a happy sun set on white resin, arrives in fabric pouch and is ready to give or keep.\n\nThe pill box has a polished brass look.\n\nSIZE: 2” diameter x 1/2”\n\nI’ll be making more decorative objects embellished with high gloss resin — a durable and flawless finish.",
     "price": 34,
     "currency": "USD",
     "quantity": 1,
@@ -1411,8 +1411,8 @@
       "https://i.etsystatic.com/49661368/r/il/52c90a/6996552003/il_fullxfull.6996552003_3tal.jpg",
       "https://i.etsystatic.com/49661368/r/il/f38409/7742336444/il_fullxfull.7742336444_fw0k.jpg",
       "https://i.etsystatic.com/49661368/r/il/ac2ae4/6948586034/il_fullxfull.6948586034_fanj.jpg",
-      "https://i.etsystatic.com/49661368/r/il/d00cfc/7517487480/il_fullxfull.7517487480_3id0.jpg",
       "https://i.etsystatic.com/49661368/r/il/45df16/6996552007/il_fullxfull.6996552007_bjc6.jpg",
+      "https://i.etsystatic.com/49661368/r/il/d4215e/8156508923/il_fullxfull.8156508923_nnn2.jpg",
       "https://i.etsystatic.com/49661368/r/il/98e4d5/6996552011/il_fullxfull.6996552011_qo7x.jpg"
     ],
     "tags": [
@@ -1426,11 +1426,11 @@
       "brass sunshine tin",
       "happy sun ray shine",
       "happy pills organize",
-      "daytime meds",
       "white chic stylish",
-      "meds organizer"
+      "meds organizer",
+      "three compartments"
     ],
-    "materials": "Brass",
+    "materials": "",
     "inStock": true,
     "color": [
       "White"
@@ -1438,8 +1438,8 @@
     "charm": [
       "Moon & Celestial"
     ],
-    "listingId": 4299766242,
-    "etsyUrl": "https://www.etsy.com/listing/4299766242/celestial-medicine-box-brass-sun-on",
+    "listingId": 4517969330,
+    "etsyUrl": "https://www.etsy.com/listing/4517969330/celestial-pill-box-brass-sun-on-white",
     "lastLive": "2026-12-15"
   },
   {
@@ -6606,7 +6606,7 @@
     "description": "This decorative pill box is great for daily pills or vitamins, emergency meds or mints.\n\nThis stylish metal pill box has two compartments, a push button latch and a mirror inside.\n\nIt's travel-friendly and discreet.\n\nThe pill box arrives in fabric pouch and is ready to gift.\n\nThe little pill case is embellished with a tiny brass heart. This is inlaid in hand painted red glossy resin that gives it a flawless, expensive look.\n\nSee more of my two compartment cases here: https://www.etsy.com/shop/TheMoonPenguinShop?ref=shop_sugg_market§ion_id=56470224\n\n\nSIZE: 2 1/2\" x 1 3/4\" x 1/2\"",
     "price": 36,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/287c4c/7946943515/il_fullxfull.7946943515_tlvc.jpg",
       "https://i.etsystatic.com/49661368/r/il/c051b8/7898984824/il_fullxfull.7898984824_7dvr.jpg",
@@ -6952,7 +6952,7 @@
       "three compartments"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "White"
     ],

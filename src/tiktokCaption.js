@@ -2,13 +2,25 @@
 // A TikTok version of the Instagram caption: shorter, with the words people
 // search on TikTok (what it is, who it's for), and a call to action that
 // points at the product link on the video instead of "link in bio".
+// Nothing may point off TikTok (our website, Etsy, "link in bio" or the
+// profile link): TikTok Shop removes the video's products and takes points
+// off for it. Every caption goes through stripOffTikTok() as a last check.
 // Falls back to a plain rewrite of the Instagram caption if Claude fails.
 
 const Anthropic = require('@anthropic-ai/sdk');
 const { textFromMessage } = require('./state');
+const { stripOffPlatform } = require('./voiceover');
 
 const MODEL = process.env.TIKTOK_CAPTION_MODEL || 'claude-sonnet-5-5';
 const MAX_TAGS = 5;
+
+// Like the video rule, but "product link" is fine here: it's TikTok's own.
+const OFF_TIKTOK_RE = /\b(bio|website|web site|etsy|dot com|www|profile)\b|\.com\b|https?:\/\/|link in (our |the )?(bio|profile)/i;
+const ctaFor = hasProduct => (hasProduct ? 'Tap the product link to shop.' : 'Find more handmade pieces in our TikTok Shop.');
+
+function stripOffTikTok(text, hasProduct) {
+  return stripOffPlatform(text, ctaFor(hasProduct), OFF_TIKTOK_RE);
+}
 
 // Splits the Instagram caption (text, "🛍️ domain" line, hashtags) apart.
 function parseCaption(caption) {
@@ -30,11 +42,9 @@ function tiktokTags(tags, hasProduct) {
 }
 
 function fallbackText(text, hasProduct) {
-  const cta = hasProduct ? 'Tap the product link to shop.' : 'Shop from the link in our profile.';
-  // Swap the sentence that points at the bio link for the TikTok one.
-  const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
-  const kept = sentences.filter(s => !/link in (our )?bio|in (our|the) bio/i.test(s));
-  return `${kept.join('').trim()} ${cta}`.trim();
+  // Swap the sentence that points at the bio link (or anywhere off TikTok) for the TikTok one.
+  const kept = stripOffPlatform(text, '', OFF_TIKTOK_RE);
+  return `${kept} ${ctaFor(hasProduct)}`.trim();
 }
 
 async function makeTikTokCaption(caption, { title, hasProduct = false } = {}) {
@@ -57,8 +67,9 @@ Rules:
 - One or two short sentences, under 150 characters total.
 - Use the plain words a shopper would search on TikTok (what the item is, e.g. "pill case", "compact mirror", "bag charm", and who it's a gift for).
 - Keep it clear the piece is handmade.
-- End with: ${hasProduct ? '"Tap the product link to shop."' : 'a short nudge to shop from our profile.'}
-- No hashtags, no URLs, at most one emoji.
+- End with: "${ctaFor(hasProduct)}"
+- Never mention a website, a URL, Etsy, our bio or profile, or "link in bio". TikTok Shop penalizes anything that sends shoppers off TikTok.
+- No hashtags, at most one emoji.
 
 Return ONLY the caption.`,
         }],
@@ -69,7 +80,8 @@ Return ONLY the caption.`,
     }
   }
   if (!body) body = fallbackText(text, hasProduct);
+  body = stripOffTikTok(body, hasProduct);
   return `${body}\n\n${tiktokTags(tags, hasProduct).join(' ')}`.slice(0, 2200);
 }
 
-module.exports = { makeTikTokCaption, parseCaption, tiktokTags };
+module.exports = { makeTikTokCaption, parseCaption, tiktokTags, stripOffTikTok };

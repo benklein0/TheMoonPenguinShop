@@ -14,13 +14,30 @@ const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 const VOICE_ID = process.env.ELEVENLABS_VOICE_ID || 'gsm4lUH9bnZ3pjR1Pw7w'; // Claire
 const OUTPUT_DIR = './tmp';
 
-// Phrases the scripts kept leaning on. Checked case-insensitively after
-// generation; a script that uses any of them is regenerated.
+// Words that send people off the platform the video is on. Videos and
+// voiceovers must not say them (the same video goes to TikTok, where that's a
+// TikTok Shop violation); each platform's caption says where to buy.
+const OFF_PLATFORM_PHRASES = ['link in bio', 'link in our bio', 'in our bio', 'in the bio', 'bio', 'link',
+  'website', 'web site', 'etsy', 'dot com', '.com', 'www'];
+const OFF_PLATFORM_RE = /\b(link|bio|website|web site|etsy|dot com|www)\b|\.com\b|https?:\/\//i;
+
+// Drops each sentence that matches `re` (default: anything pointing off the
+// platform); adds `cta` if anything was dropped.
+function stripOffPlatform(text, cta = '', re = OFF_PLATFORM_RE) {
+  const sentences = String(text).trim().split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+  const kept = sentences.filter(s => !re.test(s));
+  if (kept.length === sentences.length) return String(text).trim();
+  return [...kept, cta].filter(Boolean).join(' ').trim();
+}
+
+// Phrases the scripts kept leaning on, plus the off-platform ones. Checked
+// case-insensitively after generation; a script that uses any is regenerated.
 const BANNED_PHRASES = [
   'oh my gosh', 'oh my god', 'omg', 'oh my goodness', 'oh wow',
   'you need to see', 'you have to see', 'i just found', 'i found this',
   'look at this', 'obsessed', 'literally', 'you guys', 'okay so',
   'ok so', 'stop scrolling', 'can we talk about', 'hear me out',
+  ...OFF_PLATFORM_PHRASES,
 ];
 
 // Each script gets one angle (what the script is about) ...
@@ -46,14 +63,15 @@ const TONES = [
   { id: 'friendly', text: 'friendly and down-to-earth, plain words, no hype', style: 0.3 },
 ];
 
+// Neutral on purpose (no link, bio, website or Etsy): the same video goes to
+// TikTok too. Each platform's caption says where to buy.
 const CTAS = [
-  'Link in bio.',
-  'It is in the shop now, link in bio.',
-  'Tap the link in our bio to see it.',
-  'Find it at TheMoonPenguinShop, link in bio.',
-  'Shop it through the link in bio.',
-  'Available now at the link in bio.',
-  'Details are at the link in bio.',
+  'It is in the shop now.',
+  'Available now in our shop.',
+  'Shop it now.',
+  'Find it in our shop today.',
+  'Make it yours, it is in the shop now.',
+  'Now in the shop.',
 ];
 
 function getRandomReview() {
@@ -133,6 +151,7 @@ Return ONLY the script text.`;
     if (attempt === 3) {
       // Last resort: strip a leading interjection like "Oh my gosh," rather than fail the post.
       script = script.replace(/^(oh my (gosh|god|goodness)|omg|oh wow|okay so|ok so)[,!.\s]*/i, '');
+      script = stripOffPlatform(script, cta);
       script = script.charAt(0).toUpperCase() + script.slice(1);
     }
   }
@@ -232,4 +251,4 @@ async function generateVoiceover(script, opts = {}) {
   return audioPath;
 }
 
-module.exports = { generateVoiceoverScript, generateVoiceover, BANNED_PHRASES, findBanned };
+module.exports = { generateVoiceoverScript, generateVoiceover, BANNED_PHRASES, findBanned, stripOffPlatform, OFF_PLATFORM_RE };

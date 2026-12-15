@@ -3,7 +3,7 @@ require('dotenv').config();
 const cron = require('node-cron');
 const { getNextListing, markAsPosted } = require('./rss');
 const { generateCaption } = require('./caption');
-const { generateVoiceoverScript, generateVoiceover } = require('./voiceover');
+const { generateVoiceoverScript, generateVoiceover, OFF_PLATFORM_RE } = require('./voiceover');
 const { createReel, createVoiceoverReel, createClipReel, cleanup } = require('./video');
 const { uploadReel, checkTrendingAudio, uploadToCloudinary, deleteFromCloudinary } = require('./instagram');
 const { postFacebookReel, facebookEnabled } = require('./facebook');
@@ -60,7 +60,9 @@ const STOCK_SYNC_CRON = '30 * * * *';
 
 // Uploads a finished reel and posts it everywhere that's set up: Instagram
 // (Reel + Story), then Facebook, YouTube, the TikTok handoff and Pinterest.
-async function publishReel({ listing, caption, videoPath, audioMode, pin = true, onInstagramPosted = null }) {
+// tiktok: false for a video that says "link in bio" or names a website (older
+// queued videos): TikTok Shop penalizes those, so it skips TikTok.
+async function publishReel({ listing, caption, videoPath, audioMode, pin = true, tiktok = true, onInstagramPosted = null }) {
   // Upload once; Instagram and Facebook both fetch the same URL.
   const upload = await uploadToCloudinary(videoPath);
   let keepUpload = false;
@@ -93,7 +95,9 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
     // TikTok: drafts straight to the TikTok inbox when that's connected;
     // otherwise (or if it fails) keep the uploaded video for you to save
     // to your phone. Either way, email the caption.
-    if (handoffEnabled() || tiktokEnabled()) {
+    if (!tiktok && (handoffEnabled() || tiktokEnabled())) {
+      console.log('🎵 Skipping TikTok: this video points off TikTok ("link in bio" / website), which TikTok Shop penalizes');
+    } else if (handoffEnabled() || tiktokEnabled()) {
       let inInbox = false;
       if (tiktokEnabled()) {
         try {
@@ -137,8 +141,10 @@ async function runPenguinPost(item) {
   try {
     const caption = await generateCaption(listing);
     // Pinterest is skipped: it would pin the same product photo again.
+    // Videos rendered before the TikTok Shop rule say "link in bio".
+    const tiktok = !OFF_PLATFORM_RE.test(item.meta.script || '');
     await publishReel({
-      listing, caption, videoPath, audioMode: 'under', pin: false,
+      listing, caption, videoPath, audioMode: 'under', pin: false, tiktok,
       onInstagramPosted: () => markPenguinPosted(item.id),
     });
     console.log(`\n🎉 Successfully posted Moon Penguin video: ${listing.title}`);

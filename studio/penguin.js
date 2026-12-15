@@ -123,7 +123,7 @@ Rules:
 - ${shorter ? '38-44' : '42-50'} words, 4-6 short sentences, written to be spoken aloud in under 20 seconds. Punchy: the first sentence is a hook that makes someone stop scrolling.
 - Mention that it is handmade, and at least one concrete detail that is true according to the description.
 - Do not invent facts: no numbers of orders or sales, no customers or reviews, no materials or sizes the description does not give.
-- End with a short call to action that includes "link in bio".
+- End with a short call to action to shop it now, e.g. "It's in the shop now." Never mention a link, the bio, a website or Etsy: this video also goes to TikTok, where that breaks TikTok Shop rules.
 - Do not open with an interjection. Never use: ${BANNED_PHRASES.map(p => `"${p}"`).join(', ')}.
 - Do not start with "Night shift", "Tonight" or "Welcome", or like any of these recent scripts:
 ${recentOpenings.length ? recentOpenings.map(o => `  - "${o}..."`).join('\n') : '  (none yet)'}
@@ -334,7 +334,7 @@ function compose({ dir, frames, audio, words, tag, out, width }) {
     filters.push(`drawtext=fontfile='${FONT}':text='${esc(text)}':fontsize=${Math.round(Math.min(92, 1500 / text.length) * k)}:fontcolor=white:borderw=${Math.round(8 * k)}:bordercolor=black:` +
       `x=(w-tw)/2:y=h*0.62:enable='between(t,${w.start.toFixed(3)},${end.toFixed(3)})'`);
   });
-  filters.push(`drawtext=fontfile='${FONT}':text='link in bio':fontsize=${Math.round(46 * k)}:fontcolor=white:borderw=${Math.round(5 * k)}:bordercolor=black:` +
+  filters.push(`drawtext=fontfile='${FONT}':text='shop it now':fontsize=${Math.round(46 * k)}:fontcolor=white:borderw=${Math.round(5 * k)}:bordercolor=black:` +
     `x=(w-tw)/2:y=h*0.84:enable='gte(t,${(len - 2.2).toFixed(2)})'`);
   const filterScript = path.join(dir, 'filters.txt');
   const audioGraph = music

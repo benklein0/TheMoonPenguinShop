@@ -42,7 +42,8 @@ const HOOKS = [
   'Made in small batches', 'Just listed', 'Made by hand', 'A little treasure',
 ];
 
-const CTAS = ['Shop via link in bio', 'Link in bio', 'Tap the link in bio', 'Available now - link in bio'];
+// No "link in bio": the same video goes to TikTok, where that's a TikTok Shop violation.
+const CTAS = ['Shop it now', 'Now in the shop', 'Available now', 'In the shop now'];
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -385,7 +386,7 @@ async function createVoiceoverReel(listing, voiceoverPath) {
 //   - shop handle + a short hook at the top
 //   - big captions that follow the voiceover word by word
 //   - product name + price at the bottom
-//   - "link in bio" once the voice has finished
+//   - a short "shop it now" once the voice has finished
 
 const CAPTION_FONT = path.join(__dirname, '..', 'assets', 'fonts', 'Montserrat-ExtraBold.ttf');
 const CAPTION_Y = 1300; // below the product, which these clips keep centered

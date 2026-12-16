@@ -1,6 +1,7 @@
 {
-  "updated": "2026-12-16T17:30:07.518Z",
+  "updated": "2026-12-16T18:30:06.200Z",
   "outOfStock": [
+    "heart-bag-hook-bronze-foldable-purse-hanger-with-pink-mica-r",
     "allessandra-gold-foldable-purse-hook-brass-horse-bag-hanger-",
     "reshipping-for-julia",
     "ladybug-bag-hook-silver-foldable-purse-hanger-with-beetle-on",
@@ -42,11 +43,14 @@
     "whale-compact-mirror-keychain-navy-blue-secret-compartment-b",
     "butterfly-pill-box-metal-storage-case-with-turquoise-resin-i",
     "seastar-pill-box-navy-blue-resin-inlay-on-antiqued-bronze-4-",
+    "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "black-resin-snake-pill-box-7-day-travel-medicine-organizer-w",
+    "brass-whale-box-navy-blue-resin-stylish-medicine-storage",
     "brass-skull-pill-box-pirate-jolly-roger-compact-mirror-case",
     "cherub-bag-hook-silver-foldable-purse-hanger-with-angel-on-p"
   ],
   "soldOutIds": [
+    4640892178,
     4640418794,
     4640414805,
     4538275944,
@@ -88,14 +92,15 @@
     4502700023,
     4428743904,
     4503811430,
+    4,
     15,
+    41,
     73,
     77
   ],
   "prices": {
     "1": 36,
     "3": 36,
-    "4": 36,
     "6": 36,
     "11": 38,
     "22": 36,
@@ -104,7 +109,6 @@
     "28": 36,
     "30": 36,
     "38": 50,
-    "41": 36,
     "44": 36,
     "48": 34,
     "52": 50,
@@ -141,7 +145,6 @@
     "4485246423": 42,
     "4462395039": 40,
     "4299766242": 34,
-    "4640892178": 26,
     "4471368746": 52,
     "4627922052": 36,
     "4639726547": 25,

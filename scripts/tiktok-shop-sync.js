@@ -5,14 +5,20 @@
 // are one of a kind, so this keeps one from selling twice.
 // No TikTok Shop API needed: it fills in Seller Center's batch-edit file.
 //
-// 1. Seller Center: Products → Manage products → select all → Batch edit →
-//    "All information" → download the template (one file per 100 products).
-//    Download a fresh one each time: uploading it sets every field back to
-//    what the file says, so an old file would undo edits made since.
-// 2. node scripts/tiktok-shop-sync.js ~/Downloads/Tiktoksellercenter_batchedit_*.xlsx
+// 1. Seller Center: Products → Manage products → select products → Batch
+//    edit → "All information" → download. Repeat until every product is in
+//    a download (one export only takes so many, so it's 1–3 zips).
+//    Download fresh ones each time: uploading sets every field back to what
+//    the file says, so an old file would undo edits made since.
+// 2. node scripts/tiktok-shop-sync.js
+//    With no file names it uses all of the newest batch-edit downloads in
+//    ~/Downloads (the ones with the latest date in their name). Or name the
+//    .zip / .xlsx files. Each zip holds one .xlsx per category; products that
+//    appear in more than one download are only handled once.
 //    (add --prices to also copy Etsy prices over)
-// 3. Upload the -synced.xlsx files from tmp/tiktok-shop-sync/ back in
-//    Seller Center (Batch edit → Upload).
+// 3. Upload every file in tmp/tiktok-shop-sync/ that starts with "upload-"
+//    in Seller Center (Batch edit → Upload). The folder is emptied at the
+//    start of each run, so only this run's files are there.
 //
 // Reads the Etsy catalog the website uses (rebuilt from Etsy every hour;
 // docs/products.json here if the site can't be reached). Sold listings
@@ -95,12 +101,97 @@ async function loadCatalog() {
   }
 }
 
+// The newest batch-edit downloads in ~/Downloads: every .zip/.xlsx whose
+// name carries the latest date (Seller Center names them
+// Tiktoksellercenter_batchedit_<yyyymmdd>_..., " (1)", " (2)" for repeats).
+function newestDownloads() {
+  const dir = path.join(os.homedir(), 'Downloads');
+  const found = fs.readdirSync(dir)
+    .map(f => ({ f, date: (f.match(/^Tiktoksellercenter_batchedit_(\d{8})_.*\.(zip|xlsx)$/i) || [])[1] }))
+    .filter(x => x.date && fs.statSync(path.join(dir, x.f)).isFile());
+  if (!found.length) return [];
+  const latest = found.map(x => x.date).sort().pop();
+  return found.filter(x => x.date === latest).map(x => path.join(dir, x.f)).sort();
+}
+
+// Every spreadsheet in the inputs: a .zip is unpacked, an .xlsx used as is.
+function spreadsheets(inputs) {
+  const out = [];
+  for (const a of inputs) {
+    if (!fs.existsSync(a)) {
+      console.error(`⚠️  ${a}: no such file. (Seller Center downloads are usually .zip files.)`);
+      process.exit(1);
+    }
+    if (/\.zip$/i.test(a)) {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tts-zip-'));
+      execFileSync('unzip', ['-q', '-o', a, '-d', dir]);
+      const inside = fs.readdirSync(dir).filter(f => /\.xlsx$/i.test(f) && !f.startsWith('~$')).sort();
+      if (!inside.length) console.warn(`⚠️  ${path.basename(a)}: no .xlsx files inside, skipped.`);
+      out.push(...inside.map(f => ({ file: path.join(dir, f), from: `${path.basename(a)} → ${f}` })));
+    } else out.push({ file: a, from: path.basename(a) });
+  }
+  return out;
+}
+
+// Unpacks one spreadsheet and finds its columns and products.
+function openSheet(sheet) {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'tts-sync-'));
+  execFileSync('unzip', ['-q', '-o', sheet.file, '-d', work]);
+  const rows = readCells(work);
+  const keys = rows['1'] || {};
+  const col = name => Object.keys(keys).find(k => keys[k] === name);
+  const C = { id: col('product_id'), title: col('product_name'), status: col('product_status'), price: col('price'), sku: col('seller_sku'), skuId: col('sku_id'), cat: col('category') };
+  const productRows = Object.entries(rows).filter(([, r]) => C.id && /^\d{6,}$/.test(String(r[C.id] || '').trim()));
+  const ids = new Set(productRows.map(([, r]) => String(r[C.id]).trim()));
+  const category = productRows.length && C.cat ? String(productRows[0][1][C.cat] || '').replace(/\s*\(\d+\)\s*$/, '') : '';
+  return { ...sheet, work, rows, C, productRows, ids, category };
+}
+
+const slug = s => String(s || 'products').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'products';
+
 async function main() {
   const args = process.argv.slice(2);
   const syncPrices = args.includes('--prices');
-  const files = args.filter(a => !a.startsWith('--'));
-  if (!files.length) {
-    console.error('Usage: node scripts/tiktok-shop-sync.js [--prices] <Seller Center batch-edit .xlsx>...');
+  let inputs = args.filter(x => !x.startsWith('--'));
+  if (!inputs.length) {
+    inputs = newestDownloads();
+    if (!inputs.length) {
+      console.error('No Seller Center batch-edit downloads (Tiktoksellercenter_batchedit_...) in ~/Downloads.\n' +
+        'Usage: node scripts/tiktok-shop-sync.js [--prices] [<download .zip / .xlsx>...]');
+      process.exit(1);
+    }
+    console.log(`Using the newest downloads in ~/Downloads:\n${inputs.map(f => `   ${path.basename(f)}`).join('\n')}\n`);
+  }
+
+  // Open every spreadsheet; biggest first, so a smaller download that's
+  // all repeats of products already covered is dropped as a duplicate.
+  const sheets = [];
+  for (const s of spreadsheets(inputs)) {
+    const o = openSheet(s);
+    if (!o.C.id || !o.C.status || !o.C.title) {
+      console.warn(`⚠️  ${o.from}: not a batch-edit template (no product_id / product_status columns), skipped.`);
+      fs.rmSync(o.work, { recursive: true, force: true });
+    } else if (!o.ids.size) {
+      fs.rmSync(o.work, { recursive: true, force: true });
+    } else sheets.push(o);
+  }
+  sheets.sort((a, b) => b.ids.size - a.ids.size);
+  const covered = new Set();
+  const toDo = [];
+  let repeats = 0;
+  for (const sh of sheets) {
+    if ([...sh.ids].every(id => covered.has(id))) {
+      repeats++;
+      fs.rmSync(sh.work, { recursive: true, force: true });
+      continue;
+    }
+    sh.ids.forEach(id => covered.add(id));
+    toDo.push(sh);
+  }
+  console.log(`${sheets.length} spreadsheets, ${covered.size} different products` +
+    (repeats ? ` (${repeats} spreadsheet${repeats === 1 ? '' : 's'} only repeated products from another download, skipped)` : '') + '\n');
+  if (!toDo.length) {
+    console.error('No products found in those files.');
     process.exit(1);
   }
 
@@ -109,28 +200,25 @@ async function main() {
   // Product ids already linked to a listing by an earlier import.
   const known = new Map(loadTikTokProducts().filter(p => p.id && p.etsyListingId).map(p => [p.id, String(p.etsyListingId)]));
 
+  // Start from an empty folder so only this run's files are there to upload.
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const f of fs.readdirSync(OUT_DIR)) if (/\.(xlsx|csv)$/i.test(f)) fs.rmSync(path.join(OUT_DIR, f), { force: true });
+  const done = new Set(); // product rows already counted (a product in two downloads)
+  let uploadN = 0;
   const report = [['file', 'product_id', 'tiktok_title', 'matched_by', 'etsy_listing', 'etsy_title', 'etsy_in_stock', 'status_before', 'status_after', 'price_before', 'etsy_price', 'price_after', 'sku_before', 'sku_after', 'note']];
   const totals = { off: 0, on: 0, price: 0, sku: 0, unmatched: 0, rows: 0 };
 
-  for (const file of files) {
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'tts-sync-'));
-    execFileSync('unzip', ['-q', '-o', file, '-d', work]);
-    const rows = readCells(work);
-    const keys = rows['1'] || {};
-    const col = name => Object.keys(keys).find(k => keys[k] === name);
-    const C = { id: col('product_id'), title: col('product_name'), status: col('product_status'), price: col('price'), sku: col('seller_sku') };
-    if (!C.id || !C.status || !C.title) {
-      console.error(`⚠️  ${path.basename(file)}: not a batch-edit template (no product_id / product_status columns). Skipped.`);
-      continue;
-    }
-
+  for (const sh of toDo) {
+    const { work, C, productRows } = sh;
     const edits = new Map();
     let changed = 0;
-    for (const [rowNum, r] of Object.entries(rows)) {
+    for (const [rowNum, r] of productRows) {
       const id = String(r[C.id] || '').trim();
-      if (!/^\d{6,}$/.test(id)) continue; // header and help rows
-      totals.rows++;
+      // A product in two downloads gets the same edits in both, counted once.
+      const rowKey = `${id}|${(C.skuId && r[C.skuId]) || r[C.sku] || rowNum}`;
+      const repeat = done.has(rowKey);
+      done.add(rowKey);
+      if (!repeat) totals.rows++;
       const title = String(r[C.title] || '').trim();
       const sku = String(r[C.sku] || '');
       const status = String(r[C.status] || '').trim();
@@ -156,34 +244,35 @@ async function main() {
       } else if (item) {
         statusAfter = item.inStock ? LIVE : OFF;
         if (syncPrices && item.price != null && price !== +item.price) priceAfter = +item.price;
-      } else {
+      } else if (!repeat) {
         totals.unmatched++;
       }
 
-      if (statusAfter !== status && C.status) { edits.set(`${C.status}${rowNum}`, statusAfter); statusAfter === OFF ? totals.off++ : totals.on++; }
-      if (priceAfter !== price && C.price) { edits.set(`${C.price}${rowNum}`, priceAfter); totals.price++; }
+      const count = k => { if (!repeat) totals[k]++; };
+      if (statusAfter !== status && C.status) { edits.set(`${C.status}${rowNum}`, statusAfter); count(statusAfter === OFF ? 'off' : 'on'); }
+      if (priceAfter !== price && C.price) { edits.set(`${C.price}${rowNum}`, priceAfter); count('price'); }
       // Title matches get an ETSY- Seller SKU (keeping a variant suffix like -1C).
       let skuAfter = sku;
       if (item && by && by.startsWith('title') && C.sku && !/ETSY-\d+/i.test(sku)) {
         const suffix = (sku.match(/^MPS-\d+(-.+)$/i) || [])[1] || '';
         skuAfter = `ETSY-${listing}${suffix}`;
         edits.set(`${C.sku}${rowNum}`, skuAfter);
-        totals.sku++;
+        count('sku');
       }
       if (statusAfter !== status || priceAfter !== price || skuAfter !== sku) changed++;
+      if (repeat) continue;
 
-      report.push([path.basename(file), id, title, by || '', listing || '', item ? item.title : '', item ? (item.inStock ? 'yes' : 'no') : '',
+      report.push([sh.from, id, title, by || '', listing || '', item ? item.title : '', item ? (item.inStock ? 'yes' : 'no') : '',
         status, statusAfter, price ?? '', item ? item.price : '', priceAfter ?? '', sku, skuAfter, note]);
     }
 
     if (edits.size) {
       setCells(work, edits);
-      const out = path.join(OUT_DIR, path.basename(file).replace(/\.xlsx$/i, '') + '-synced.xlsx');
-      fs.rmSync(out, { force: true });
+      const out = path.join(OUT_DIR, `upload-${++uploadN}-${slug(sh.category)}.xlsx`);
       execFileSync('zip', ['-q', '-X', '-r', out, '.'], { cwd: work });
-      console.log(`📝 ${path.basename(file)}: ${changed} products changed → ${path.relative(ROOT, out)}`);
+      console.log(`📝 ${sh.from} (${sh.category || 'products'}, ${sh.ids.size}): ${changed} rows changed → ${path.relative(ROOT, out)}`);
     } else {
-      console.log(`✅ ${path.basename(file)}: already matches Etsy, nothing to upload`);
+      console.log(`✅ ${sh.from} (${sh.category || 'products'}, ${sh.ids.size}): already matches Etsy, nothing to upload`);
     }
     fs.rmSync(work, { recursive: true, force: true });
   }
@@ -194,7 +283,7 @@ async function main() {
     (syncPrices ? `, ${totals.price} price changes` : '') + `, ${totals.sku} Seller SKUs linked to Etsy, ` +
     `${totals.unmatched} not matched to Etsy (left as they are; see the note column).`);
   console.log(`Details: ${path.relative(ROOT, reportFile)}`);
-  if (totals.off + totals.on + totals.price + totals.sku) console.log('Upload the -synced.xlsx files in Seller Center: Products → Batch edit → Upload.');
+  if (uploadN) console.log(`Upload ${uploadN === 1 ? 'the upload-1 file' : `all ${uploadN} upload-… files`} in tmp/tiktok-shop-sync/: Seller Center → Products → Batch edit → Upload.`);
 }
 
 main().catch(e => { console.error(e.message); process.exit(1); });

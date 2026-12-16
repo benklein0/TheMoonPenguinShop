@@ -1475,7 +1475,7 @@
       "Ireland emerald"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Green"
@@ -1746,7 +1746,7 @@
       "handcrafted pill box"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -1754,7 +1754,7 @@
     "charm": [],
     "listingId": 4578564889,
     "etsyUrl": "https://www.etsy.com/listing/4578564889/horse-pill-box-with-gold-stallion-on",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-16"
   },
   {
     "id": 4488127100,
@@ -1806,7 +1806,7 @@
     "description": "This cute pill box is perfect for daily pills and vitamins, emergency meds or mints.\nIt also makes a great tooth fairy box or jewelry storage container\n\nThis little metal pill box has a push button latch and closes with a satisfying click.\n\nIt's a travel-friendly, discreet little box to keep small things safe.\n\nIt makes a great gift!\n\nThe round metal case arrives in fabric pouch and is ready to give or keep.\n\nThe pill box is embellished with a lucky horseshoe. This is inlaid in hand painted bright green resin. The pill box has polished brass gold look.\n\nSIZE: 2” diameter x 1/2”\n\nI’ll be making more decorative objects embellished with high gloss resin that gives a durable and flawless finish.",
     "price": 34,
     "currency": "USD",
-    "quantity": 1,
+    "quantity": 4,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/9a60f8/8645891564/il_fullxfull.8645891564_jgjz.jpg",
       "https://i.etsystatic.com/49661368/r/il/64df72/8693715387/il_fullxfull.8693715387_3qv7.jpg",
@@ -1836,7 +1836,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Green"
@@ -2150,14 +2150,14 @@
       "epoxy resin inlay"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Green"
     ],
     "charm": [],
     "listingId": 4637792505,
     "etsyUrl": "https://www.etsy.com/listing/4637792505/green-kitten-pill-case-brass-cat-on",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-16"
   },
   {
     "id": 4539522108,
@@ -2417,7 +2417,7 @@
       "lucky brass useful"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Green"
@@ -2425,7 +2425,7 @@
     "charm": [],
     "listingId": 4581237139,
     "etsyUrl": "https://www.etsy.com/listing/4581237139/lucky-horseshoe-pill-box-with-green",
-    "lastLive": "2026-12-14"
+    "lastLive": "2026-12-16"
   },
   {
     "id": 4443372636,
@@ -2603,7 +2603,7 @@
       "vintage style pretty"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Bronze",
@@ -3245,7 +3245,7 @@
       "enamel brass storage"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Pink",
       "Pastel"
@@ -3479,7 +3479,7 @@
       "pussycat feline"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -3487,7 +3487,7 @@
     "charm": [],
     "listingId": 4622922068,
     "etsyUrl": "https://www.etsy.com/listing/4622922068/cat-pill-box-metal-storage-case-with",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-16"
   },
   {
     "id": 4450785817,
@@ -3632,7 +3632,7 @@
     "description": "This decorative pill box is great for daily pills or vitamins, emergency meds or mints.\n\nThis stylish metal pill box has two compartments, a hinged lid, and a mirror inside.\n\nIt's travel-friendly and discreet.\n\nThe pill box arrives in fabric pouch and is ready to gift. Great gift for a dog lover.\n\nThe dog pill case is embellished with a brass beagle. This is inlaid in hand painted glossy black resin that gives it a flawless, expensive look.\n\nSIZE: 2 1/2\" x 1 3/4\" x 1/2\"",
     "price": 36,
     "currency": "USD",
-    "quantity": 1,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/5e6ea6/8682356443/il_fullxfull.8682356443_ezvx.jpg",
       "https://i.etsystatic.com/49661368/r/il/6f48c4/8634532632/il_fullxfull.8634532632_57tu.jpg",
@@ -3660,7 +3660,7 @@
       "fur baby resin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",
@@ -4636,7 +4636,7 @@
       "bunny animals cute"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "White"
@@ -6723,7 +6723,7 @@
       "Nantucket ocean sea"
     ],
     "materials": "Metal,Brass,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Blue"
     ],

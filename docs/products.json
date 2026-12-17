@@ -2420,7 +2420,7 @@
       "bubblegum trinket"
     ],
     "materials": "Resin,metal charm",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Pink"
     ],

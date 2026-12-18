@@ -2009,7 +2009,7 @@
       "Christmas present"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Green"
@@ -3779,7 +3779,7 @@
       "silver serpent"
     ],
     "materials": "resin,metal",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Black"

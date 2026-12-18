@@ -1430,7 +1430,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has an polished chrome finish and is embellished with a silver flower. This is set on a background of glossy pastel blue resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/09b36f/8030558316/il_fullxfull.8030558316_qzcj.jpg",
       "https://i.etsystatic.com/49661368/r/il/9941df/8030558314/il_fullxfull.8030558314_o2fu.jpg",
@@ -1460,7 +1460,7 @@
       "flower blossom flora"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Blue",
@@ -1471,7 +1471,7 @@
     ],
     "listingId": 4506772003,
     "etsyUrl": "https://www.etsy.com/listing/4506772003/pastel-blue-purse-hook-foldable-bag",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-18"
   },
   {
     "id": 4640182833,
@@ -2785,7 +2785,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Black"
@@ -2795,7 +2795,7 @@
     ],
     "listingId": 4583821869,
     "etsyUrl": "https://www.etsy.com/listing/4583821869/moon-bag-hook-steel-foldable-purse",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-18"
   },
   {
     "id": 4578564889,
@@ -5156,7 +5156,7 @@
       "handmade gift set"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "White"

@@ -6,7 +6,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has an antiqued brass finish and is embellished with a brass cupid. This is set on a background of glossy dark red mica resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 26,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/203f7a/9015999805/il_fullxfull.9015999805_cy0p.jpg",
       "https://i.etsystatic.com/49661368/r/il/e3989d/9015978303/il_fullxfull.9015978303_ndy6.jpg",
@@ -1357,9 +1357,9 @@
   {
     "id": 4640414805,
     "slug": "reshipping-for-julia",
-    "title": "Reshipping for Julia",
-    "description": "Reshipping for Return to Sender Package",
-    "price": 5.57,
+    "title": "priority mail upgrade",
+    "description": "priority mail upgrade",
+    "price": 10,
     "currency": "USD",
     "quantity": 1,
     "images": [
@@ -1370,12 +1370,12 @@
       "shipping"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [],
     "charm": [],
-    "listingId": 4640414805,
-    "etsyUrl": "https://www.etsy.com/listing/4640414805/reshipping-for-julia",
-    "lastLive": "2026-12-15"
+    "listingId": 4643449144,
+    "etsyUrl": "https://www.etsy.com/listing/4643449144/priority-mail-upgrade",
+    "lastLive": "2026-12-18"
   },
   {
     "id": 4538275944,
@@ -1384,7 +1384,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table.\n\n It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a polished chrome finish and is embellished with a silver ladybug. This is set on a background of glossy red resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 6,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/cbc83b/8255114042/il_fullxfull.8255114042_enep.jpg",
       "https://i.etsystatic.com/49661368/r/il/62d062/8255114068/il_fullxfull.8255114068_a31h.jpg",
@@ -1460,7 +1460,7 @@
       "flower blossom flora"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Blue",
@@ -2785,7 +2785,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Black"
@@ -3503,7 +3503,7 @@
       "lucky brass useful"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Green"
@@ -8451,7 +8451,7 @@
       "bridesmaid keepsake"
     ],
     "materials": "resin,metal,mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "White"
     ],

@@ -2335,7 +2335,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Black"
     ],
@@ -4747,7 +4747,7 @@
       "stainless steel case"
     ],
     "materials": "Metal,Steel,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Black"
@@ -5671,7 +5671,7 @@
       "Xmas Christmas gift"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Black"

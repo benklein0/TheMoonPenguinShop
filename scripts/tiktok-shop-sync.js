@@ -204,6 +204,7 @@ async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   for (const f of fs.readdirSync(OUT_DIR)) if (/\.(xlsx|csv)$/i.test(f)) fs.rmSync(path.join(OUT_DIR, f), { force: true });
   const done = new Set(); // product rows already counted (a product in two downloads)
+  const seen = new Map(); // product id -> { id, title, etsyListingId, status, prices }
   let uploadN = 0;
   const report = [['file', 'product_id', 'tiktok_title', 'matched_by', 'etsy_listing', 'etsy_title', 'etsy_in_stock', 'status_before', 'status_after', 'price_before', 'etsy_price', 'price_after', 'sku_before', 'sku_after', 'note']];
   const totals = { off: 0, on: 0, price: 0, sku: 0, unmatched: 0, rows: 0 };
@@ -260,6 +261,11 @@ async function main() {
         count('sku');
       }
       if (statusAfter !== status || priceAfter !== price || skuAfter !== sku) changed++;
+      // What TikTok Shop will say once the files are uploaded (all variants' prices).
+      const rec = seen.get(id) || { id, title, etsyListingId: listing || null, status: statusAfter, prices: new Set() };
+      if (priceAfter != null) rec.prices.add(+priceAfter);
+      if (statusAfter === LIVE) rec.status = LIVE;
+      seen.set(id, rec);
       if (repeat) continue;
 
       report.push([sh.from, id, title, by || '', listing || '', item ? item.title : '', item ? (item.inStock ? 'yes' : 'no') : '',
@@ -283,6 +289,24 @@ async function main() {
     (syncPrices ? `, ${totals.price} price changes` : '') + `, ${totals.sku} Seller SKUs linked to Etsy, ` +
     `${totals.unmatched} not matched to Etsy (left as they are; see the note column).`);
   console.log(`Details: ${path.relative(ROOT, reportFile)}`);
+
+  // Record each product's TikTok Shop price and status (as they'll be after
+  // the upload) so the poster only sends a reel to TikTok when the price it
+  // shows is the TikTok Shop price (src/tiktokShop.js tiktokPriceCheck).
+  // Products not in these downloads keep what was recorded before.
+  if (syncPrices) {
+    const file = path.join(ROOT, 'tiktok-shop', 'products.json');
+    let old = { products: [] };
+    try { old = JSON.parse(fs.readFileSync(file, 'utf8')); } catch {}
+    const merged = new Map((old.products || []).map(p => [p.id, p]));
+    for (const r of seen.values()) {
+      const prev = merged.get(r.id) || {};
+      merged.set(r.id, { ...prev, id: r.id, title: r.title, etsyListingId: r.etsyListingId || prev.etsyListingId || null,
+        status: r.status, prices: [...r.prices].sort((a, b) => a - b) });
+    }
+    fs.writeFileSync(file, JSON.stringify({ ...old, pricesSyncedAt: new Date().toISOString(), products: [...merged.values()] }, null, 2) + '\n');
+    console.log(`Recorded ${seen.size} TikTok Shop prices in tiktok-shop/products.json. After uploading, commit and push it so TikTok posts are checked against those prices.`);
+  }
   if (uploadN) console.log(`Upload ${uploadN === 1 ? 'the upload-1 file' : `all ${uploadN} upload-… files`} in tmp/tiktok-shop-sync/: Seller Center → Products → Batch edit → Upload.`);
 }
 

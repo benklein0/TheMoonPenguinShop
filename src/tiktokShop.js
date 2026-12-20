@@ -121,4 +121,32 @@ function missingFromTikTok(catalog, products = loadTikTokProducts()) {
   });
 }
 
-module.exports = { matchTikTokProduct, matchEtsyListing, missingFromTikTok, loadTikTokProducts, features };
+// A price as a number: "$35.00" -> 35.
+const priceNumber = v => {
+  if (v == null || v === '') return null;
+  const n = Number(String(v).replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+};
+
+// TikTok Shop penalizes a video that shows a different price than the
+// product it links. Reels show the Etsy price (on screen and in the caption),
+// so before one goes to TikTok, the TikTok Shop product's price, as
+// tiktok-shop/products.json last recorded it (scripts/tiktok-shop-sync.js
+// writes it), must be the same. Returns { ok, reason }; not ok when the
+// price can't be confirmed.
+function tiktokPriceCheck({ title, listingUrl, price }, products = loadTikTokProducts()) {
+  const shown = priceNumber(price);
+  if (shown == null) return { ok: true, reason: 'the video shows no price' };
+  const listingId = (String(listingUrl || '').match(/\/listing\/(\d+)/) || [])[1] || null;
+  const match = matchTikTokProduct({ title, listingId }, products);
+  if (!match) return { ok: true, reason: 'no TikTok Shop product to link, so no price to compare' };
+  const p = match.product;
+  const tt = (Array.isArray(p.prices) ? p.prices : [p.price]).map(priceNumber).filter(n => n != null);
+  const name = `"${p.title}"`;
+  const money = n => `$${n.toFixed(2)}`;
+  if (!tt.length) return { ok: false, reason: `the TikTok Shop price of ${name} isn't recorded yet (run the TikTok Shop sync)` };
+  if (tt.some(n => n !== shown)) return { ok: false, reason: `the video says ${money(shown)} but TikTok Shop has ${tt.map(money).join('/')} for ${name}` };
+  return { ok: true, reason: `TikTok Shop price matches (${money(shown)})` };
+}
+
+module.exports = { matchTikTokProduct, matchEtsyListing, missingFromTikTok, loadTikTokProducts, features, tiktokPriceCheck, priceNumber };

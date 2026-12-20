@@ -11,6 +11,7 @@ const { getProductClip } = require('./etsyVideos');
 const { postYouTubeShort, youtubeEnabled } = require('./youtube');
 const { sendToTikTokInbox, tiktokEnabled } = require('./tiktok');
 const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff');
+const { tiktokPriceCheck } = require('./tiktokShop');
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
@@ -95,8 +96,11 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
     // TikTok: drafts straight to the TikTok inbox when that's connected;
     // otherwise (or if it fails) keep the uploaded video for you to save
     // to your phone. Either way, email the caption.
+    const priceCheck = tiktokPriceCheck(listing);
     if (!tiktok && (handoffEnabled() || tiktokEnabled())) {
       console.log('🎵 Skipping TikTok: this video points off TikTok ("link in bio" / website), which TikTok Shop penalizes');
+    } else if (!priceCheck.ok && (handoffEnabled() || tiktokEnabled())) {
+      console.log(`🎵 Skipping TikTok: ${priceCheck.reason}. TikTok Shop penalizes a video whose price differs from the shop's.`);
     } else if (handoffEnabled() || tiktokEnabled()) {
       let inInbox = false;
       if (tiktokEnabled()) {

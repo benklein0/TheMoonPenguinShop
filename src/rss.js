@@ -270,6 +270,7 @@ async function getNextListing() {
   } else {
     console.log('ℹ️  Etsy not signed in (ETSY_API_KEY, ETSY_SHARED_SECRET, ETSY_REFRESH_TOKEN), using the RSS feed');
   }
+  const fromApi = !!source;
   if (!source) source = await listingsFromRss(data);
   const { items, newIds, byNewest, byOldest } = source;
 
@@ -318,8 +319,18 @@ async function getNextListing() {
   if (!candidate.imageUrl) {
     candidate.imageUrl = await scrapeImageFromListing(candidate.listingUrl);
   }
-  if (!candidate.price) {
-    candidate.price = await scrapePriceFromListing(candidate.listingUrl);
+  // The price shown in the video and caption must be Etsy's price right now.
+  // API listings were just fetched; RSS feed text can lag behind a price
+  // change, so read the price off the listing page itself.
+  if (!fromApi || !candidate.price) {
+    const live = await scrapePriceFromListing(candidate.listingUrl);
+    if (live) {
+      if (candidate.price && live !== candidate.price) console.log(`💲 Etsy price is now ${live} (feed said ${candidate.price})`);
+      candidate.price = live;
+    } else if (!fromApi) {
+      console.log('💲 Could not confirm the current Etsy price, so the reel shows no price');
+      candidate.price = null;
+    }
   }
 
   saveData(data);

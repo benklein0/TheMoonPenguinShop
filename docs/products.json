@@ -4376,7 +4376,7 @@
       "bedside nightstand"
     ],
     "materials": "Metal,Steel,Brass,Resin,Mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"
@@ -4944,7 +4944,7 @@
     "description": "This pretty red ladybird keychain has a tiny compact mirror (one square inch). It is embellished with a tiny silver ladybug set in glossy red resin.\n\nThe tiny beauty tool is also a secret storage container. Small pills can be stored inside.",
     "price": 25,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/333237/8495238474/il_fullxfull.8495238474_26mk.jpg",
       "https://i.etsystatic.com/49661368/r/il/c4f33a/8004857332/il_fullxfull.8004857332_5s1o.jpg",

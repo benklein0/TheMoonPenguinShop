@@ -1023,7 +1023,7 @@
       "epoxy enamel"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -1880,7 +1880,7 @@
       "pastel blue insect"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",
@@ -2266,7 +2266,7 @@
       "cute adorable kawaii"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Red"
@@ -3609,7 +3609,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a polished chrome finish and is embellished with a silver crescent moon. This is set on a background of glossy  black resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 3,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/5fe82b/8635376419/il_fullxfull.8635376419_nfxj.jpg",
       "https://i.etsystatic.com/49661368/r/il/9e1dca/8587538428/il_fullxfull.8587538428_kcqv.jpg",
@@ -8798,7 +8798,7 @@
       "black noir gothic"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"

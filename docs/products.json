@@ -716,7 +716,7 @@
       "epoxy enamel"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"
@@ -1216,7 +1216,7 @@
       "three compartments"
     ],
     "materials": "Steel,resin,metal",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Pink"
@@ -1667,7 +1667,7 @@
       "noir gold luxury"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"

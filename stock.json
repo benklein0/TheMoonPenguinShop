@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T06:30:06.832Z",
+  "updated": "2026-12-21T13:30:08.144Z",
   "outOfStock": [
     "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
     "celestial-purse-hook-gold-foldable-bag-hanger-with-brass-sun",
@@ -68,7 +68,6 @@
     "whale-compact-mirror-keychain-navy-blue-secret-compartment-b",
     "butterfly-pill-box-metal-storage-case-with-turquoise-resin-i",
     "seastar-pill-box-navy-blue-resin-inlay-on-antiqued-bronze-4-",
-    "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "brass-skull-pill-box-pirate-jolly-roger-compact-mirror-case",
     "cherub-bag-hook-silver-foldable-purse-hanger-with-angel-on-p",
     "brass-bumblebee-pocket-mirror-white-resin-compact-mirror",
@@ -143,7 +142,6 @@
     4502700023,
     4428743904,
     4503811430,
-    4,
     73,
     77,
     80,
@@ -153,6 +151,7 @@
   "prices": {
     "1": 36,
     "3": 36,
+    "4": 36,
     "6": 36,
     "11": 38,
     "15": 50,

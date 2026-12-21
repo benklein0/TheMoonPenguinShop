@@ -152,7 +152,7 @@
       "brass sun white gold"
     ],
     "materials": "Brass,Resin",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "White",
@@ -1480,7 +1480,7 @@
       "art nouveau"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold"
     ],
@@ -3609,7 +3609,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a polished chrome finish and is embellished with a silver crescent moon. This is set on a background of glossy  black resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/5fe82b/8635376419/il_fullxfull.8635376419_nfxj.jpg",
       "https://i.etsystatic.com/49661368/r/il/9e1dca/8587538428/il_fullxfull.8587538428_kcqv.jpg",
@@ -5391,7 +5391,7 @@
     "description": "This stylish cat pill box is perfect for daily pills and vitamins, emergency meds or mints.\nIt also makes a great tooth fairy box.\n\nThis little metal pill box has a push button latch and a hinged lid.\n\nIt's a travel-friendly, discreet little box to keep small things safe.\n\nIt makes a great gift.\n\nThe metal pill box arrives in fabric pouch and is ready to give or keep.\n\nThe pill case is embellished with a brass kitten. This is inlaid in hand painted black resin. The pill box has a polished brass look.\n\nSIZE: 2” diameter x 1/2”\n\nI’ll be making more decorative objects embellished with high gloss resin — a durable and flawless finish.",
     "price": 35,
     "currency": "USD",
-    "quantity": 3,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/cc96ee/8115770000/il_fullxfull.8115770000_sbak.jpg",
       "https://i.etsystatic.com/49661368/r/il/4e3dd7/8163677659/il_fullxfull.8163677659_o41a.jpg",
@@ -9162,7 +9162,7 @@
       "handmade epoxy"
     ],
     "materials": "Resin,brass stamping,metal,mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Black"
     ],

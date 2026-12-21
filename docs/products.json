@@ -8339,7 +8339,7 @@
       "sophisticated case"
     ],
     "materials": "Resin,metal",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"

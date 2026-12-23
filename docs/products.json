@@ -677,7 +677,7 @@
       "purse hook for table"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -685,7 +685,7 @@
     "charm": [],
     "listingId": 4557652925,
     "etsyUrl": "https://www.etsy.com/listing/4557652925/gold-foldable-purse-hook-brass-horse",
-    "lastLive": "2026-12-22"
+    "lastLive": "2026-12-23"
   },
   {
     "id": 4458680319,
@@ -4358,7 +4358,7 @@
       "bag hook black resin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"

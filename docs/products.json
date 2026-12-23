@@ -694,7 +694,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a polished chrome finish and is embellished with a silver snake. This is set on a background of glossy  black resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/ef2828/7986496420/il_fullxfull.7986496420_itdi.jpg",
       "https://i.etsystatic.com/49661368/r/il/e5155a/7986496320/il_fullxfull.7986496320_86so.jpg",
@@ -823,7 +823,7 @@
       "bag hook blue resin"
     ],
     "materials": "Stainless steel,Resin",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Blue"
@@ -833,7 +833,7 @@
     ],
     "listingId": 4462028423,
     "etsyUrl": "https://www.etsy.com/listing/4462028423/cherub-bag-hook-silver-foldable-purse",
-    "lastLive": "2026-12-22"
+    "lastLive": "2026-12-23"
   },
   {
     "id": 1879211107,
@@ -4309,7 +4309,7 @@
       "powder pale pastel"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",
@@ -4358,7 +4358,7 @@
       "bag hook black resin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -5847,7 +5847,7 @@
       "silver serpent"
     ],
     "materials": "resin,metal",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Black"
@@ -5857,7 +5857,7 @@
     ],
     "listingId": 4458514043,
     "etsyUrl": "https://www.etsy.com/listing/4458514043/silver-snake-pocket-mirror-black-resin",
-    "lastLive": "2026-12-20"
+    "lastLive": "2026-12-23"
   },
   {
     "id": 4590135528,
@@ -6032,7 +6032,7 @@
       "silver trinket box"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Red"
@@ -6042,7 +6042,7 @@
     ],
     "listingId": 4505099497,
     "etsyUrl": "https://www.etsy.com/listing/4505099497/cupid-pill-box-red-7-day-travel",
-    "lastLive": "2026-12-15"
+    "lastLive": "2026-12-23"
   },
   {
     "id": 4637280830,
@@ -6126,7 +6126,7 @@
       "pale bunny rabbit"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Blue",
@@ -6137,7 +6137,7 @@
     ],
     "listingId": 4518032358,
     "etsyUrl": "https://www.etsy.com/listing/4518032358/bunny-rabbit-compact-mirror-keychain",
-    "lastLive": "2026-12-14"
+    "lastLive": "2026-12-23"
   },
   {
     "id": 4561817359,
@@ -9272,7 +9272,7 @@
       "drug container"
     ],
     "materials": "resin,metal,brass stamping",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Blue",
       "Pastel"
@@ -10701,7 +10701,7 @@
       "pastel blue sun tin"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",

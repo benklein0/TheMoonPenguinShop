@@ -2866,7 +2866,7 @@
       "mirror compact gift"
     ],
     "materials": "Brass,Stainless steel,Resin,Mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Pink"
@@ -8861,7 +8861,7 @@
       "secret Santa gift"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Red"
     ],

@@ -221,7 +221,7 @@
       "back to school"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Blue",
@@ -1387,7 +1387,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a polished chrome finish and is embellished with a silver bee. This is set on a background of glossy white resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 3,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/25f978/7534719493/il_fullxfull.7534719493_mb38.jpg",
       "https://i.etsystatic.com/49661368/r/il/4da466/7465340134/il_fullxfull.7465340134_p45r.jpg",
@@ -4805,7 +4805,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Black"

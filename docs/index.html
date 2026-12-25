@@ -474,6 +474,12 @@
       color: var(--muted);
     }
 
+    .product-price {
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-top: 6px;
+    }
+
     /* PROCESS */
     .process {
       padding: 120px 80px;
@@ -819,35 +825,37 @@
       <a href="/shop.html">View all →</a>
     </div>
     <div class="products-grid">
-      <div class="product-card" onclick="window.location='/shop.html'" style="cursor:pointer">
+      <div class="product-card" data-featured="moon" onclick="window.location='/shop.html'" style="cursor:pointer">
         <div class="product-image">
-          <span class="product-tag">Bestseller</span>
-          <img src="https://i.etsystatic.com/49661368/r/il/f5c859/7484267574/il_fullxfull.7484267574_s1q0.jpg" alt="Crescent Moon Pill Box">
+          <img src="https://i.etsystatic.com/49661368/r/il/a3b4fd/7901122415/il_fullxfull.7901122415_s3g0.jpg" alt="Silver Moon Pill Case">
         </div>
-        <div class="product-name">Crescent Moon Pill Box</div>
-        <div class="product-type">Navy Blue Resin · 3 Compartments</div>
+        <div class="product-name">Silver Moon Pill Case</div>
+        <div class="product-type">Navy Blue Resin · 7-Day · Mirror</div>
+        <div class="product-price">$50</div>
       </div>
-      <div class="product-card" onclick="window.location='/shop.html'" style="cursor:pointer">
+      <div class="product-card" data-featured="cherub" onclick="window.location='/shop.html'" style="cursor:pointer">
         <div class="product-image">
-          <img src="https://i.etsystatic.com/49661368/r/il/9d6e5a/7762939505/il_fullxfull.7762939505_b118.jpg" alt="Cupid Bag Hook">
+          <img src="https://i.etsystatic.com/49661368/r/il/2d2205/7739557104/il_fullxfull.7739557104_c8mp.jpg" alt="Cherub Bag Hook">
         </div>
-        <div class="product-name">Cupid Bag Hook</div>
-        <div class="product-type">Gold Brass · Red Resin</div>
+        <div class="product-name">Cherub Bag Hook</div>
+        <div class="product-type">Silver · Blue Resin</div>
+        <div class="product-price">$25</div>
       </div>
-      <div class="product-card" onclick="window.location='/shop.html'" style="cursor:pointer">
+      <div class="product-card" data-featured="butterfly" onclick="window.location='/shop.html'" style="cursor:pointer">
         <div class="product-image">
-          <img src="https://i.etsystatic.com/49661368/r/il/59da51/7629214326/il_fullxfull.7629214326_9ygl.jpg" alt="Gold Butterfly Pill Box">
+          <img src="https://i.etsystatic.com/49661368/r/il/bc9368/7913090898/il_fullxfull.7913090898_6v3o.jpg" alt="Gold Butterfly Pill Box">
         </div>
-        <div class="product-name">Butterfly Pill Box</div>
+        <div class="product-name">Gold Butterfly Pill Box</div>
         <div class="product-type">7-Day · Travel Mirror</div>
+        <div class="product-price">$50</div>
       </div>
-      <div class="product-card" onclick="window.location='/shop.html'" style="cursor:pointer">
+      <div class="product-card" data-featured="elephant" onclick="window.location='/shop.html'" style="cursor:pointer">
         <div class="product-image">
-          <span class="product-tag">New</span>
-          <img src="https://i.etsystatic.com/49661368/r/il/49caef/7885340592/il_fullxfull.7885340592_vg5w.jpg" alt="Blue Elephant Pill Box">
+          <img src="https://i.etsystatic.com/49661368/r/il/87d8f7/9079717444/il_fullxfull.9079717444_mvbx.jpg" alt="Blue Elephant Pill Box">
         </div>
         <div class="product-name">Blue Elephant Pill Box</div>
         <div class="product-type">7-Day · Travel Mirror</div>
+        <div class="product-price">$50</div>
       </div>
     </div>
   </section>
@@ -884,7 +892,7 @@
   <section class="cta-banner">
     <p class="section-label">Find Your Piece</p>
     <h2>Something beautiful,<br><em>made just for you</em></h2>
-    <p>Browse all 194 handmade pieces, from pill boxes to compact mirrors, bag hooks to keychains. Each one unique and useful, made by hand.</p>
+    <p>Browse all <span id="piece-count">our</span> handmade pieces, from pill boxes to compact mirrors, bag hooks to keychains. Each one unique and useful, made by hand.</p>
     <div class="cta-buttons">
       <a href="/shop.html" class="btn-primary">Shop the Collection</a>
       <a href="https://www.instagram.com/themoonpenguinshop" target="_blank" class="btn-secondary">Follow on Instagram</a>
@@ -931,6 +939,82 @@
     }, { threshold: 0.1 });
 
     document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  </script>
+  <script>
+    // Featured pieces and the piece count come from the same catalog as the
+    // shop page (products.json plus the live stock/price feed, see shop.html).
+    // Each card shows the first of its picks that is in stock, else any
+    // in-stock piece matching `match`. If the catalog can't be loaded, the
+    // cards keep what's written in the HTML.
+    (() => {
+      const STOCK_FEED_URL = 'https://raw.githubusercontent.com/benklein0/TheMoonPenguinShop/stock/stock.json';
+      const STOCK_FEED_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 4; // 4 days
+      const FEATURED = {
+        moon: { match: /moon|celestial/i, picks: [
+          { id: 4479258360, name: 'Silver Moon Pill Case', type: 'Navy Blue Resin · 7-Day · Mirror' },
+        ] },
+        cherub: { match: /cupid|cherub|angel/i, picks: [
+          { id: 4458465347, name: 'Cupid Bag Hook', type: 'Gold · Red Resin' },
+          { id: 4462028423, name: 'Cherub Bag Hook', type: 'Silver · Blue Resin' },
+        ] },
+        butterfly: { match: /butterfly/i, picks: [
+          { id: 4445165031, name: 'Gold Butterfly Pill Box', type: '7-Day · Travel Mirror' },
+          { id: 86, name: 'Gold Butterfly Pill Box', type: 'Blue · 7-Day · Travel Mirror' },
+        ] },
+        elephant: { match: /elephant/i, picks: [
+          { id: 38, name: 'Blue Elephant Pill Box', type: '7-Day · Travel Mirror' },
+          { id: 4485420583, name: 'Pink Elephant Pill Box', type: '7-Day · Travel Mirror' },
+        ] },
+      };
+
+      async function applyStockFeed(products) {
+        try {
+          const res = await fetch(`${STOCK_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const feed = await res.json();
+          const age = Date.now() - Date.parse(feed.updated);
+          if (!(age >= 0) || age > STOCK_FEED_MAX_AGE_MS) return;
+          const soldOut = new Set(feed.soldOutIds || []);
+          const prices = feed.prices || {};
+          products.forEach(p => {
+            if (soldOut.has(p.id)) p.inStock = false;
+            if (Number.isFinite(prices[p.id]) && prices[p.id] > 0) p.price = prices[p.id];
+          });
+        } catch (e) {
+          console.warn('Stock feed unavailable, using products.json values:', e);
+        }
+      }
+
+      async function loadFeatured() {
+        const res = await fetch('/products.json');
+        if (!res.ok) return;
+        const products = await res.json();
+        document.getElementById('piece-count').textContent = products.length;
+        await applyStockFeed(products);
+
+        const available = products.filter(p => p.inStock && p.price > 0 && p.images && p.images.length);
+        const used = new Set();
+        document.querySelectorAll('[data-featured]').forEach(card => {
+          const { match, picks } = FEATURED[card.dataset.featured];
+          const free = available.filter(p => !used.has(p.id));
+          const pick = picks.find(k => free.some(p => p.id === k.id));
+          const product = pick
+            ? free.find(p => p.id === pick.id)
+            : free.find(p => match.test(p.title)) || free[0];
+          if (!product) return;
+          used.add(product.id);
+          // Etsy titles read "Short Name: long description"
+          const name = pick ? pick.name : product.title.split(':')[0];
+          const img = card.querySelector('img');
+          if (img.src !== product.images[0]) img.src = product.images[0];
+          img.alt = name;
+          card.querySelector('.product-name').textContent = name;
+          card.querySelector('.product-type').textContent = pick ? pick.type : 'Handmade in Westport, CT';
+          card.querySelector('.product-price').textContent = `$${product.price.toFixed(product.price % 1 ? 2 : 0)}`;
+        });
+      }
+      loadFeatured().catch(e => console.warn('Could not load the catalog:', e));
+    })();
   </script>
   <script src="/cart.js"></script>
 

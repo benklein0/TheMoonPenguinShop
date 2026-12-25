@@ -12,12 +12,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shop | The Moon Penguin Shop</title>
-  <meta name="description" content="Browse 194 handmade brass and resin accessories. Pill boxes, bag hooks, compact mirrors and more, made by hand in Westport, CT.">
+  <meta name="description" content="Browse handmade brass and resin accessories. Pill boxes, bag hooks, compact mirrors and more, made by hand in Westport, CT.">
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://themoonpenguinshop.com/shop.html">
   <meta property="og:title" content="Shop All | The Moon Penguin Shop">
-  <meta property="og:description" content="Browse 194 handmade brass and resin accessories. Pill boxes, bag hooks, compact mirrors and more, made by hand in Westport, CT.">
+  <meta property="og:description" content="Browse handmade brass and resin accessories. Pill boxes, bag hooks, compact mirrors and more, made by hand in Westport, CT.">
   <meta property="og:image" content="https://i.etsystatic.com/49661368/r/il/f5c859/7484267574/il_fullxfull.7484267574_s1q0.jpg">
   <meta property="og:site_name" content="The Moon Penguin Shop">
   <link rel="canonical" href="https://themoonpenguinshop.com/shop.html">
@@ -28,7 +28,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Shop All | The Moon Penguin Shop",
-    "description": "Browse 194 handmade brass and resin accessories made by hand in Westport, CT.",
+    "description": "Browse handmade brass and resin accessories made by hand in Westport, CT.",
     "url": "https://themoonpenguinshop.com/shop.html",
     "isPartOf": {"@type": "WebSite", "url": "https://themoonpenguinshop.com"}
   }
@@ -240,9 +240,9 @@
 <div class="shop-hero">
   <div>
     <h1>The <em>Full</em> Collection</h1>
-    <p style="color:var(--mid);font-size:0.88rem;margin-top:8px;line-height:1.8;">194 handmade pieces, each one lovingly crafted by hand in Westport, CT</p>
+    <p style="color:var(--mid);font-size:0.88rem;margin-top:8px;line-height:1.8;"><span id="total-count">Our</span> handmade pieces, each one lovingly crafted by hand in Westport, CT</p>
   </div>
-  <div class="product-count" id="count-display">194 pieces</div>
+  <div class="product-count" id="count-display"></div>
 </div>
 
 <div class="filters">
@@ -360,6 +360,7 @@ async function applyStockFeed() {
 async function loadProducts() {
   const res = await fetch('/products.json');
   products = await res.json();
+  document.getElementById('total-count').textContent = products.length;
   await applyStockFeed();
   populateFacetOptions();
   applyFiltersFromURL();

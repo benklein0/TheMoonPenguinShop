@@ -6,8 +6,11 @@
 // - A product already on the site keeps its id (carts, the checkout and the
 //   inventory app's matches all key on it) and gets its listing's current
 //   title, description, photos, price, tags and quantity. It is matched to
-//   its listing by the listing id it was given on an earlier run, else by
-//   title, else by main photo (same rules as the stock feed).
+//   its listing by listing id, else by title. Main photo is only used for
+//   products that have never been matched to a listing: different listings
+//   can share a photo, so it can't tell one from another.
+// - Every product id and listing appears once. When a listing drops out and
+//   comes back, the product whose id is that listing's id gets it back.
 // - A live listing that isn't on the site yet is added, with its Etsy
 //   listing id as its product id: numeric (the checkout requires that),
 //   unique, and the same again if it ever drops out and comes back.
@@ -64,9 +67,25 @@ function daysBetween(a, b) {
   return Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 }
 
+// Drops repeats of a product id, then of an Etsy listing. The entry whose id
+// is its own listing's id wins, else the first one.
+function dedupeProducts(products) {
+  const uniqueBy = (list, key) => {
+    const best = new Map();
+    for (const p of list) {
+      const k = p[key];
+      if (k == null) continue;
+      if (!best.has(k) || (p.id === p.listingId && best.get(k).id !== best.get(k).listingId)) best.set(k, p);
+    }
+    return list.filter(p => p[key] == null || best.get(p[key]) === p);
+  };
+  return uniqueBy(uniqueBy(products, 'id'), 'listingId');
+}
+
 // listings: the shop's active listings as fetchActiveListings returns them
 // (with `raw`, the API object). helpers: { normalizeTitle, mainImageId, decodeEntities }.
 function buildCatalog(products, listings, today, { normalizeTitle, mainImageId, decodeEntities }) {
+  products = dedupeProducts(products);
   const live = listings.filter(l => l.raw);
   const byListingId = new Map(live.map(l => [l.raw.listing_id, l]));
   const byTitle = new Map();
@@ -107,13 +126,30 @@ function buildCatalog(products, listings, today, { normalizeTitle, mainImageId, 
     };
   };
 
+  // Surest match first, across all products, so a weaker match never takes a
+  // listing that belongs to another product. Matching on the product's own id
+  // comes first: new listings are added under their listing id, so this is
+  // what keeps a returning listing from being added as a second copy.
+  const matched = new Map();
+  const matchBy = find => {
+    for (const p of products) {
+      if (matched.has(p)) continue;
+      const l = take(find(p));
+      if (l) matched.set(p, l);
+    }
+  };
+  matchBy(p => byListingId.get(p.id));
+  matchBy(p => byListingId.get(p.listingId));
+  matchBy(p => byTitle.get(normalizeTitle(p.title)));
+  matchBy(p => (p.listingId ? null : byImage.get(mainImageId(p.images))));
+
   const catalog = [];
   let kept = 0, held = 0, dropped = 0;
   for (const p of products) {
-    const l = take(byListingId.get(p.listingId))
-      || take(byTitle.get(normalizeTitle(p.title)))
-      || take(byImage.get(mainImageId(p.images)));
+    const l = matched.get(p);
     if (l) { catalog.push(fromListing(l, p)); kept++; continue; }
+    // Its listing now belongs to another product, so this is a leftover copy.
+    if (claimed.has(p.listingId)) { dropped++; continue; }
     if (p.lastLive && daysBetween(p.lastLive, today) <= GRACE_DAYS) {
       catalog.push({ ...p, inStock: false });
       held++;

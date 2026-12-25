@@ -62,6 +62,14 @@ commit `tiktok-shop/products.json`. Re-run it when you add products.
 `node scripts/tiktok-shop-sheet.js` lists the Etsy products not in TikTok Shop
 yet, in bulk-upload columns (`tmp/tiktok-shop-to-add.csv`).
 
+**Stock checks before posting.** The poster asks Etsy whether the piece is still
+in stock before it makes a video, and again right before posting; if it sold,
+nothing is posted anywhere. Queued Moon Penguin videos of sold pieces wait in
+the queue. TikTok is stricter: it's skipped unless Etsy confirms the piece is in
+stock at the price the video shows, and also if the matching TikTok Shop product
+is switched off in `tiktok-shop/products.json`. If Etsy's API is down, the
+website's hourly catalog is used (`src/stockCheck.js`).
+
 **Keeping TikTok Shop in step with Etsy.** Every piece is one of a kind, so
 when it sells on Etsy it has to come off TikTok. In Seller Center select
 products → Batch edit → All information → download, until every product is

@@ -196,7 +196,12 @@ async function main() {
   }
 
   const catalog = await loadCatalog();
-  const byListing = new Map(catalog.map(c => [String(c.listingId || c.id), c]));
+  // A listing can be in the catalog twice (an old sold copy): in stock wins.
+  const byListing = new Map();
+  for (const c of catalog) {
+    const k = String(c.listingId || c.id);
+    if (!byListing.has(k) || (c.inStock && !byListing.get(k).inStock)) byListing.set(k, c);
+  }
   // Product ids already linked to a listing by an earlier import.
   const known = new Map(loadTikTokProducts().filter(p => p.id && p.etsyListingId).map(p => [p.id, String(p.etsyListingId)]));
 

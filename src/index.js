@@ -12,6 +12,7 @@ const { postYouTubeShort, youtubeEnabled } = require('./youtube');
 const { sendToTikTokInbox, tiktokEnabled } = require('./tiktok');
 const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff');
 const { tiktokPriceCheck } = require('./tiktokShop');
+const { checkEtsyStock, tiktokStockCheck } = require('./stockCheck');
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
@@ -64,6 +65,14 @@ const STOCK_SYNC_CRON = '30 * * * *';
 // tiktok: false for a video that says "link in bio" or names a website (older
 // queued videos): TikTok Shop penalizes those, so it skips TikTok.
 async function publishReel({ listing, caption, videoPath, audioMode, pin = true, tiktok = true, onInstagramPosted = null }) {
+  // Making the video takes minutes and these are one of a kind: ask again.
+  const stock = await checkEtsyStock(listing);
+  if (stock.inStock === false) {
+    console.log(`🚫 Not posting, sold out on Etsy: ${listing.title}`);
+    return false;
+  }
+  console.log(stock.inStock ? `✅ In stock (checked with ${stock.source})` : '⚠️  Could not confirm stock');
+
   // Upload once; Instagram and Facebook both fetch the same URL.
   const upload = await uploadToCloudinary(videoPath);
   let keepUpload = false;
@@ -96,9 +105,12 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
     // TikTok: drafts straight to the TikTok inbox when that's connected;
     // otherwise (or if it fails) keep the uploaded video for you to save
     // to your phone. Either way, email the caption.
+    const stockCheck = tiktokStockCheck(listing, stock);
     const priceCheck = tiktokPriceCheck(listing);
     if (!tiktok && (handoffEnabled() || tiktokEnabled())) {
       console.log('🎵 Skipping TikTok: this video points off TikTok ("link in bio" / website), which TikTok Shop penalizes');
+    } else if (!stockCheck.ok && (handoffEnabled() || tiktokEnabled())) {
+      console.log(`🎵 Skipping TikTok: ${stockCheck.reason}`);
     } else if (!priceCheck.ok && (handoffEnabled() || tiktokEnabled())) {
       console.log(`🎵 Skipping TikTok: ${priceCheck.reason}. TikTok Shop penalizes a video whose price differs from the shop's.`);
     } else if (handoffEnabled() || tiktokEnabled()) {
@@ -131,6 +143,7 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
       console.warn('⚠️  Pinterest post failed (non-fatal):', pinErr.message);
     }
   }
+  return true;
 }
 
 // A queued Moon Penguin video (made on the Mac by studio/penguin.js), posted
@@ -147,11 +160,11 @@ async function runPenguinPost(item) {
     // Pinterest is skipped: it would pin the same product photo again.
     // Videos rendered before the TikTok Shop rule say "link in bio".
     const tiktok = !OFF_PLATFORM_RE.test(item.meta.script || '');
-    await publishReel({
+    const posted = await publishReel({
       listing, caption, videoPath, audioMode: 'under', pin: false, tiktok,
       onInstagramPosted: () => markPenguinPosted(item.id),
     });
-    console.log(`\n🎉 Successfully posted Moon Penguin video: ${listing.title}`);
+    if (posted) console.log(`\n🎉 Successfully posted Moon Penguin video: ${listing.title}`);
   } catch (err) {
     console.error('\n❌ Moon Penguin post failed:', err.message);
     if (err.response) console.error('API response:', JSON.stringify(err.response.data, null, 2));
@@ -165,7 +178,7 @@ async function runPipeline() {
   console.log(`⏰ ${new Date().toISOString()}`);
 
   // About once a day, a slot goes to the next queued Moon Penguin video.
-  const penguin = nextPenguinVideo();
+  const penguin = await nextPenguinVideo(async l => (await checkEtsyStock(l)).inStock !== false);
   if (penguin) {
     await runPenguinPost(penguin);
     return;
@@ -177,7 +190,15 @@ async function runPipeline() {
   console.log(`🎬 Reel type: ${reelType}`);
 
   try {
-    listing = await getNextListing();
+    // Pass over anything that has just sold (up to 10 tries).
+    const sold = new Set();
+    for (let i = 0; i < 10; i++) {
+      listing = await getNextListing({ skip: sold });
+      if (!listing || (await checkEtsyStock(listing)).inStock !== false) break;
+      console.log(`⏭️  Sold out on Etsy, trying the next one: ${listing.title}`);
+      sold.add(listing.id);
+      listing = null;
+    }
     if (!listing) {
       console.log('💤 Nothing to post. Skipping.');
       return;
@@ -230,7 +251,8 @@ async function runPipeline() {
       setNextReelType(reelType);
     }
 
-    await publishReel({ listing, caption, videoPath, audioMode });
+    const posted = await publishReel({ listing, caption, videoPath, audioMode });
+    if (!posted) return;
 
     markAsPosted(listing.id);
     console.log(`\n🎉 Successfully posted: ${listing.title} (${clipPath ? 'product video' : reelType} reel)`);

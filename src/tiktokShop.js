@@ -76,7 +76,9 @@ const colorsOf = f => [...f.motifs].filter(m => COLORS.has(m)).sort().join(',');
 function matchTikTokProduct({ title, charm = [], listingId = null }, products = loadTikTokProducts()) {
   if (!products.length) return null;
   if (listingId) {
-    const same = products.find(p => p.etsyListingId && String(p.etsyListingId) === String(listingId));
+    // Two TikTok products can share a listing: prefer one that's switched on.
+    const linked = products.filter(p => p.etsyListingId && String(p.etsyListingId) === String(listingId));
+    const same = linked.find(p => !/^deactivated/i.test(p.status || '')) || linked[0];
     if (same) return { product: same, score: 1, exact: true };
   }
   if (!title) return null;

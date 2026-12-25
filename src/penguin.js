@@ -36,12 +36,18 @@ function queuedPenguinVideos() {
 }
 
 // The next penguin video to post now, or null when none is due.
-function nextPenguinVideo() {
+// inStock(listing) says whether the piece can still be bought: videos of
+// sold pieces are passed over but stay queued, in case it's relisted.
+async function nextPenguinVideo(inStock = async () => true) {
   if (!penguinEnabled()) return null;
   const hours = parseFloat(process.env.PENGUIN_MIN_HOURS || '20');
   const last = readState('penguin_last_posted_at', null);
   if (last && Date.now() - Date.parse(last) < hours * 3600 * 1000) return null;
-  return queuedPenguinVideos()[0] || null;
+  for (const v of queuedPenguinVideos()) {
+    if (await inStock(v.meta.listing)) return v;
+    console.log(`⏭️  Moon Penguin video waits, sold out on Etsy: ${v.meta.listing.title}`);
+  }
+  return null;
 }
 
 function markPenguinPosted(id) {

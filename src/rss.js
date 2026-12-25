@@ -256,7 +256,8 @@ async function listingsFromRss(data) {
 // Priority 2 — older unposted listings, oldest first
 // Within that, listings with a product video come first; photo-only
 // listings wait until none with a video are left.
-async function getNextListing() {
+// skip: ids to pass over this run (found sold out), without marking them posted.
+async function getNextListing({ skip = new Set() } = {}) {
   const data = loadData();
 
   let source = null;
@@ -281,10 +282,10 @@ async function getNextListing() {
     data.posted = [...data.posted, ...skipped.map(i => i.id)].slice(-500);
   }
 
-  const unposted = items.filter(item => !data.posted.includes(item.id));
+  const unposted = items.filter(item => !data.posted.includes(item.id) && !skip.has(item.id));
 
   if (unposted.length === 0) {
-    console.log('💤 All listings have already been posted.');
+    console.log(skip.size ? '💤 Nothing left to post that is in stock.' : '💤 All listings have already been posted.');
     saveData(data);
     return null;
   }

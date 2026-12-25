@@ -423,4 +423,4 @@ async function runStockSync() {
   }
 }
 
-module.exports = { runStockSync, normalizeTitle, readListingsCsv, buildFeed, mainImageId, fetchActiveListings, fetchActiveListingsRaw, canUseEtsyApi, decodeEntities };
+module.exports = { runStockSync, etsyGet, normalizeTitle, readListingsCsv, buildFeed, mainImageId, fetchActiveListings, fetchActiveListingsRaw, canUseEtsyApi, decodeEntities };

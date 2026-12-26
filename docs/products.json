@@ -194,7 +194,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a gold finish and is embellished with a gold bee. This is set on a background of glossy white resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 5,
+    "quantity": 4,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/65ec94/7420810907/il_fullxfull.7420810907_ygb1.jpg",
       "https://i.etsystatic.com/49661368/r/il/d8f2c9/7420810875/il_fullxfull.7420810875_84hw.jpg",
@@ -5954,7 +5954,7 @@
       "silver serpent"
     ],
     "materials": "resin,metal",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Silver",
       "Black"

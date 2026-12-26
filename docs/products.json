@@ -5511,7 +5511,7 @@
     "description": "This luxurious silver tone metal pocket mirror is 2.75 inches in diameter. The design features a beautiful blooming silver rose embedded in a flawless, glossy hand painted red epoxy resin inlay. It fits easily into your purse or pocket for on-the-go makeup touch ups.\n\nThis compact mirror is a stylish, discreet and useful accessory for the woman or man who has everything.\n\nIt has two mirrors inside (one is a magnifier) and a snap closure.\n\nItem is perfect for birthday gifts, romantic gifts, stocking stuffers, gifts for mom, gifts for women, gifts for her, and bridesmaid gifts.\n\nMessage me for custom orders. I can recreate this design in a multitude of colors.",
     "price": 45,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/e4df33/8641452381/il_fullxfull.8641452381_drbf.jpg",
       "https://i.etsystatic.com/49661368/r/il/7aac44/8593607834/il_fullxfull.8593607834_m6gv.jpg",
@@ -5954,7 +5954,7 @@
       "silver serpent"
     ],
     "materials": "resin,metal",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Black"

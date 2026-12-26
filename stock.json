@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T21:30:05.597Z",
+  "updated": "2026-12-26T23:30:06.817Z",
   "outOfStock": [
     "flower-bag-hook-silver-foldable-purse-hanger-with-blossom-on",
     "nighttime-medication-pill-case-crescent-moon-on-black-resin",
@@ -89,6 +89,7 @@
     "seastar-pill-box-white-epoxy-resin-inlay-on-three-compartmen",
     "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "red-glossy-resin-pill-box-gold-cupid-cherub-kawaii-travel-ca",
+    "gold-snake-pill-box-black-resin-inlay-stainless-steel-travel",
     "gold-bee-pill-box-black-7-day-medicine-storage-case-with-mir",
     "golden-bee-pill-box-black-resin-medicine-storage-case",
     "brass-skull-pill-box-pirate-jolly-roger-compact-mirror-case",
@@ -187,6 +188,7 @@
     4561781270,
     4,
     6,
+    11,
     52,
     68,
     73,
@@ -199,7 +201,6 @@
   "prices": {
     "1": 36,
     "3": 36,
-    "11": 38,
     "15": 50,
     "22": 36,
     "24": 50,

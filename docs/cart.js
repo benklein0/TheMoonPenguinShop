@@ -7,6 +7,27 @@
   const CHECKOUT_API = 'https://moonpenguin-checkout.vercel.app/api/checkout';
   const STRIPE_KEY = 'pk_live_51QYBNI07mBpGH0WMuI5clu9FlwIhISlJtuimmmLUUCpExEIvzUGtd7dXOYt9VWwnlGlk9PDeaGZhcZ55wlUZJ11O00NJJi5e3K';
 
+  // Remember which platform sent the visitor (utm_source), so checkout can tag
+  // the order with it. The latest tagged link wins and lasts 30 days.
+  const SOURCE_KEY = 'mps_source_v1';
+  const SOURCE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+  let pageSource = null;
+
+  (function captureSource() {
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get('utm_source');
+    if (!source) return;
+    pageSource = { source: source, campaign: params.get('utm_campaign') || '', at: Date.now() };
+    try { localStorage.setItem(SOURCE_KEY, JSON.stringify(pageSource)); } catch (e) {}
+  })();
+
+  function getSource() {
+    let saved = pageSource;
+    try { saved = saved || JSON.parse(localStorage.getItem(SOURCE_KEY)); } catch (e) {}
+    if (!saved || Date.now() - saved.at > SOURCE_TTL_MS) return { source: 'direct', campaign: '' };
+    return { source: saved.source, campaign: saved.campaign };
+  }
+
   // Fire a GA4 event if gtag() has loaded on this page. Safe no-op otherwise.
   function trackEvent(name, params) {
     try {
@@ -220,7 +241,8 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          items: cart.map(i => ({ title: i.title, price: i.price, image: i.image, productId: i.productId, quantity: i.quantity }))
+          items: cart.map(i => ({ title: i.title, price: i.price, image: i.image, productId: i.productId, quantity: i.quantity })),
+          attribution: getSource()
         })
       });
       const data = await response.json();
@@ -284,5 +306,5 @@
     mountUI();
   }
 
-  window.MoonPenguinCart = { addItem, removeItem, setQuantity, clearCart, getCart, cartCount, cartTotal };
+  window.MoonPenguinCart = { addItem, removeItem, setQuantity, clearCart, getCart, cartCount, cartTotal, getSource };
 })();

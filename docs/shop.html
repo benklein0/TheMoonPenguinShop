@@ -515,7 +515,8 @@ document.getElementById('btn-buy').addEventListener('click', async () => {
         title: currentProduct.title,
         price: currentProduct.price,
         image: currentProduct.images[0],
-        productId: currentProduct.id
+        productId: currentProduct.id,
+        attribution: window.MoonPenguinCart ? window.MoonPenguinCart.getSource() : undefined
       })
     });
 

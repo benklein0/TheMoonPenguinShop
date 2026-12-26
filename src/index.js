@@ -13,6 +13,7 @@ const { sendToTikTokInbox, tiktokEnabled } = require('./tiktok');
 const { handoffEnabled, keepForHandoff, sendHandoff } = require('./tiktokHandoff');
 const { tiktokPriceCheck } = require('./tiktokShop');
 const { checkEtsyStock, tiktokStockCheck } = require('./stockCheck');
+const { autopostEnabled, autopostDue, countAutopost, bioScript, autopostCaption, postToTikTok, BIO_RE, SCREEN_CTA } = require('./tiktokAutopost');
 const { getTrendingTags } = require('./hashtags');
 const { createPin } = require('./pinterest');
 const { runStockSync } = require('./stockSync');
@@ -107,7 +108,9 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
     // to your phone. Either way, email the caption.
     const stockCheck = tiktokStockCheck(listing, stock);
     const priceCheck = tiktokPriceCheck(listing);
-    if (!tiktok && (handoffEnabled() || tiktokEnabled())) {
+    if (autopostEnabled()) {
+      console.log('🎵 No TikTok draft: automatic TikTok posts are on');
+    } else if (!tiktok && (handoffEnabled() || tiktokEnabled())) {
       console.log('🎵 Skipping TikTok: this video points off TikTok ("link in bio" / website), which TikTok Shop penalizes');
     } else if (!stockCheck.ok && (handoffEnabled() || tiktokEnabled())) {
       console.log(`🎵 Skipping TikTok: ${stockCheck.reason}`);
@@ -146,6 +149,28 @@ async function publishReel({ listing, caption, videoPath, audioMode, pin = true,
   return true;
 }
 
+// Automatic TikTok posts (tiktokAutopost.js), which replace the drafts.
+// makeVideo() returns the "link in bio" version of the reel. Never
+// throws: the reel is already up everywhere else by now.
+async function autopostTikTok({ listing, caption, aiVoice, makeVideo }) {
+  if (!autopostDue()) return;
+  let videoPath = null;
+  try {
+    videoPath = await makeVideo();
+    // Nothing is sold in TikTok Shop any more, so its product list doesn't matter.
+    const check = tiktokStockCheck(listing, await checkEtsyStock(listing), []);
+    if (!check.ok) {
+      console.log(`🎵 Not auto-posting to TikTok: ${check.reason}`);
+      return;
+    }
+    await postToTikTok(videoPath, { caption: autopostCaption(caption), aiVoice, onCreated: countAutopost });
+  } catch (err) {
+    console.warn(`⚠️  ${err.message} (non-fatal)`);
+  } finally {
+    if (videoPath && fs.existsSync(videoPath)) fs.unlinkSync(videoPath);
+  }
+}
+
 // A queued Moon Penguin video (made on the Mac by studio/penguin.js), posted
 // as an extra post about a listing.
 async function runPenguinPost(item) {
@@ -165,6 +190,17 @@ async function runPenguinPost(item) {
       onInstagramPosted: () => markPenguinPosted(item.id),
     });
     if (posted) console.log(`\n🎉 Successfully posted Moon Penguin video: ${listing.title}`);
+    // These are already rendered, so only the ones that say "link in bio" fit.
+    if (posted && BIO_RE.test(item.meta.script || '')) {
+      await autopostTikTok({
+        listing, caption, aiVoice: true,
+        makeVideo: async () => {
+          const copy = path.join('./tmp', `penguin_${item.id}_bio.mp4`);
+          fs.copyFileSync(item.file, copy);
+          return copy;
+        },
+      });
+    }
   } catch (err) {
     console.error('\n❌ Moon Penguin post failed:', err.message);
     if (err.response) console.error('API response:', JSON.stringify(err.response.data, null, 2));
@@ -218,6 +254,7 @@ async function runPipeline() {
     // Listings without a video keep the photo reels, alternating standard
     // and voiceover as before.
     let audioMode;
+    let voScript = null; // set when the reel has a voiceover
     const clipPath = await getProductClip(listing);
     if (clipPath) {
       let voiceoverPath = null;
@@ -232,6 +269,7 @@ async function runPipeline() {
       }
       videoPath = await createClipReel(listing, clipPath, { voiceoverPath, script });
       audioMode = voiceoverPath ? 'under' : 'replace';
+      if (voiceoverPath) voScript = script;
     } else {
       if (reelType === 'voiceover' && process.env.ELEVENLABS_API_KEY) {
         // Voiceover ad reel — fall back to standard if it fails
@@ -239,6 +277,7 @@ async function runPipeline() {
           const script = await generateVoiceoverScript(listing);
           const voiceoverPath = await generateVoiceover(script);
           videoPath = await createVoiceoverReel(listing, voiceoverPath);
+          voScript = script;
         } catch (voErr) {
           console.warn('⚠️  Voiceover failed, falling back to standard reel:', voErr.message);
           videoPath = await createReel(listing);
@@ -256,6 +295,18 @@ async function runPipeline() {
 
     markAsPosted(listing.id);
     console.log(`\n🎉 Successfully posted: ${listing.title} (${clipPath ? 'product video' : reelType} reel)`);
+
+    await autopostTikTok({
+      listing, caption, aiVoice: Boolean(voScript),
+      makeVideo: async () => {
+        console.log('🎬 Making the "link in bio" version for TikTok...');
+        const script = voScript ? bioScript(voScript) : '';
+        const voiceoverPath = script ? await generateVoiceover(script) : null;
+        if (clipPath) return createClipReel(listing, clipPath, { voiceoverPath, script, cta: SCREEN_CTA });
+        if (voiceoverPath) return createVoiceoverReel(listing, voiceoverPath, { cta: SCREEN_CTA });
+        return createReel(listing, { cta: SCREEN_CTA });
+      },
+    });
 
   } catch (err) {
     console.error('\n❌ Pipeline error:', err.message);
@@ -281,6 +332,7 @@ cron.schedule(STOCK_SYNC_CRON, () => {
 }, { timezone: 'America/New_York' });
 console.log(`📅 Scheduled: stock sync (hourly at :30) (${STOCK_SYNC_CRON})`);
 
+console.log(`🎵 Automatic TikTok posts: ${autopostEnabled() ? 'on' : 'off'}`);
 console.log('\n🐧 MoonPenguinPoster is running.');
 console.log('   Posting daily: 9am, 1pm, 5pm ET\n');
 

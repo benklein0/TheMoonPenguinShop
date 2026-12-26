@@ -306,9 +306,10 @@ async function render(listing, opts = {}) {
   }
 }
 
-async function renderOnce(listing, { voiceoverPath = null, safe = false } = {}) {
+async function renderOnce(listing, { voiceoverPath = null, safe = false, cta = null } = {}) {
   ensureDirs();
   const look = chooseLook();
+  if (cta) look.cta = cta;
   if (safe) { look.layout = 'card'; look.motion = 'zoom_in'; console.log('🎨 Safe look: card / zoom_in'); }
 
   const rawImagePath = path.join(OUTPUT_DIR, 'product_raw.jpg');
@@ -371,13 +372,14 @@ async function renderOnce(listing, { voiceoverPath = null, safe = false } = {}) 
 }
 
 // Standard text overlay reel
-async function createReel(listing) {
-  return render(listing);
+// cta (all three reel types): replaces the random on-screen call to action.
+async function createReel(listing, { cta = null } = {}) {
+  return render(listing, { cta });
 }
 
 // Voiceover ad reel -- product image with motion + AI voiceover + quiet music
-async function createVoiceoverReel(listing, voiceoverPath) {
-  return render(listing, { voiceoverPath });
+async function createVoiceoverReel(listing, voiceoverPath, { cta = null } = {}) {
+  return render(listing, { voiceoverPath, cta });
 }
 
 // ---------- product-video reels ----------
@@ -451,12 +453,12 @@ async function buildClipOverlay() {
   return overlayPath;
 }
 
-async function createClipReel(listing, clipPath, { voiceoverPath = null, script = '' } = {}) {
+async function createClipReel(listing, clipPath, { voiceoverPath = null, script = '', cta: ctaOverride = null } = {}) {
   ensureDirs();
   const font = await ensureFont();
   const clip = probe(clipPath);
   const hook = pickFresh(HOOKS, readState('recent_looks', []).slice(-3).map(r => r.hook));
-  const cta = pick(CTAS);
+  const cta = ctaOverride || pick(CTAS);
 
   let duration, words = [], voDur = 0;
   if (voiceoverPath) {

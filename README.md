@@ -55,6 +55,17 @@ only used if the notification fails. It comes as two notifications: what to
 do and which TikTok Shop product to link, then a short TikTok version of the
 caption on its own (long-press to copy).
 
+**Automatic TikTok posts.** With `TIKTOK_AUTOPOST=true`, `src/tiktokAutopost.js`
+posts to TikTok with no tap, through Buffer, and the drafts above stop. It makes
+its own version of the reel that says "link in bio", once a day by default.
+TikTok Shop gives strikes for "link in bio", so turn this off before selling
+there again. To set it up: connect the TikTok account at buffer.com, make an
+API key (Settings → API), put `BUFFER_API_KEY` in `.env`, and run
+`node scripts/buffer-tiktok.js` to see the channel ID. Then set
+`BUFFER_API_KEY`, `BUFFER_TIKTOK_CHANNEL_ID` and `TIKTOK_AUTOPOST=true` in
+Railway. `TIKTOK_AUTOPOST_PER_DAY` changes how many. Pieces that aren't
+confirmed in stock at the price shown are skipped.
+
 **TikTok Shop products.** So the notification can name the right product to
 link, export your products from Seller Center (Products → Manage products →
 Export) and run `node scripts/tiktok-shop-import.js <export.xlsx>`, then

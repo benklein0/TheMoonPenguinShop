@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4523121130",
+    "_listingId": "4523121130",
+    "title": "Cat Purse Hanger: Gold Foldable Bag Hook with Brass Kitten on Black Resin",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4523121130/cat-purse-hanger-gold-foldable-bag-hook?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/30b5b0/8193008747/il_fullxfull.8193008747_s45s.jpg",
+    "description": "25.00 USD\nKeep your handbag off the floor when you're dining out with this useful purse hanger. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim, useful little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \nThis stylish bag hook has a gold finish and is embellished with a brass cat. This is set on a background of glossy black resin.\nComes in a gift bag, ready to give or keep."
+  },
+  "script": "Every brass kitten on my workbench gets a glossy black bed. I set this one by hand in resin. Then it rides on a gold-finish hook that folds up slim. The nonslip underside keeps your purse safely off the floor. Handmade, gift bagged, and in the shop now.",
+  "tag": "HOW IT'S MADE",
+  "format": "making",
+  "look": {
+    "sky": "day",
+    "wall": "#8fa68e",
+    "floor": "#b8a88f",
+    "props": "craft",
+    "hat": "beanie",
+    "neck": "scarf",
+    "glasses": false,
+    "accent": "#6b5ca5",
+    "seed": 714356
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-27T18:17:52.649Z"
+}

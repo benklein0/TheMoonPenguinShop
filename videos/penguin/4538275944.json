@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4538275944",
+    "_listingId": "4538275944",
+    "title": "Ladybug Bag Hook: Silver Foldable Purse Hanger with Beetle on Red Resin",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4538275944/ladybug-bag-hook-silver-foldable-purse?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/cbc83b/8255114042/il_fullxfull.8255114042_enep.jpg",
+    "description": "25.00 USD\nKeep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table.\n It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \nThis stylish bag hook has a polished chrome finish and is embellished with a silver ladybug. This is set on a background of glossy red resin.\nComes in a gift bag, ready to give or keep."
+  },
+  "script": "POV: you ordered my handmade Ladybug Bag Hook. First, I check the silver ladybug shining on glossy red resin. Then I fold it up and tuck it into its gift bag. Off it waddles to you, ready to keep your purse off the floor. It's in the shop now.",
+  "tag": "POV: YOU ORDERED",
+  "format": "pov_order",
+  "look": {
+    "sky": "sunset",
+    "wall": "#b9785e",
+    "floor": "#6b5148",
+    "props": "parcels",
+    "hat": "none",
+    "neck": "bowtie",
+    "glasses": false,
+    "accent": "#4f7fbf",
+    "seed": 787785
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-27T18:30:55.469Z"
+}

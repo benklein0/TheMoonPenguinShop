@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "1869853315",
+    "_listingId": "1869853315",
+    "title": "Angel Pill Box: Stainless Steel Case with Pale Pink Resin Inlay and Cherub",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/1869853315/hand-painted-pill-box-silver-cherub-pale?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/497971/7733998949/il_fullxfull.7733998949_3kbp.jpg",
+    "description": "38.00 USD\nThis decorative pill box is stylish and useful. Great for daily vitamins, daily pills, emergency meds or mints.\nThis little metal pill box has three compartments and closes with a snap.\nIt's a travel-friendly, discreet little box to keep small things safe.\nIt makes a great gift! \nThe rectangular metal pill box arrives in fabric pouch and is ready to give as a gift.\nThe pill box is embellished with a silver cherub. This is inlaid in hand painted pale pink resin.\nSIZE:  3.25 x 1 x 0.5 inches\nI specialize in hand painted decorative objects embellished with high gloss resin - a process that produces a durable and flawless look."
+  },
+  "script": "This little cherub won't let me sleep until he's finished. I hand painted the pale pink resin around him, then sealed it in high gloss. Three compartments for vitamins, meds or mints, and it snaps shut. Handmade, and ready to gift in its fabric pouch. It's in the shop now.",
+  "tag": "LATE NIGHT CHERUB",
+  "format": "night_shift",
+  "look": {
+    "sky": "night",
+    "wall": "#253a40",
+    "floor": "#3b4a4c",
+    "props": "craft",
+    "hat": "beanie",
+    "neck": "scarf",
+    "glasses": false,
+    "accent": "#5f9e57",
+    "seed": 195826
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-27T17:47:59.227Z"
+}

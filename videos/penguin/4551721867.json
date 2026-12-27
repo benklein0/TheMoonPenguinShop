@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4551721867",
+    "_listingId": "4551721867",
+    "title": "Rabbit Purse Hook: Gold Foldable Bag Hanger with Brass Bunny on Pink Resin",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4551721867/rabbit-purse-hook-gold-foldable-bag?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/c51c7e/8400369053/il_fullxfull.8400369053_he9j.jpg",
+    "description": "25.00 USD\nKeep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \nThis stylish bag hook has a gold finish and is embellished with a brass bunny rabbit. This is set on a background of glossy pink resin.\nComes in a gift bag, ready to give or keep."
+  },
+  "script": "Rain on the window means I reach for my pink bunny. It's my cozy rainy-day favorite, handmade right here at my workbench. A brass rabbit sits on glossy pink resin. Hang it at dinner and your purse stays off the floor. It's in the shop now.",
+  "tag": "RAINY DAY PICK",
+  "format": "rainy_day",
+  "look": {
+    "sky": "rain",
+    "wall": "#34404f",
+    "floor": "#3e4450",
+    "props": "cozy",
+    "hat": "none",
+    "neck": "bowtie",
+    "glasses": false,
+    "accent": "#e0a23a",
+    "seed": 661939
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-27T17:32:49.639Z"
+}

@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "id": "4607034312",
+    "_listingId": "4607034312",
+    "title": "Clover Purse Hanger: Gold Foldable Bag Hook with Lucky Charm on Green Resin, four leaf clover",
+    "price": null,
+    "listingUrl": "https://www.etsy.com/listing/4607034312/clover-purse-hanger-gold-foldable-bag?ref=rss",
+    "imageUrl": "https://i.etsystatic.com/49661368/r/il/95d562/8822305529/il_fullxfull.8822305529_hu93.jpg",
+    "description": "25.00 USD\nKeep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \nThis stylish bag hook has a gold finish and is embellished with a brass four leaf clover. This is set on a background of glossy green resin.\nComes in a gift bag, ready to give or keep.\nHolds 10 lbs."
+  },
+  "script": "Your handbag never has to touch a restaurant floor again. Three things about my handmade clover hook. One, a nonslip underside keeps it put. Two, it folds up into your purse pocket. Three, it holds ten pounds, and it comes gift bagged. It's in the shop now.",
+  "tag": "3 THINGS",
+  "format": "three_things",
+  "look": {
+    "sky": "day",
+    "wall": "#e6d8c3",
+    "floor": "#a89a86",
+    "props": "cozy",
+    "hat": "beret",
+    "neck": "none",
+    "glasses": false,
+    "accent": "#3f8f8a",
+    "seed": 373224
+  },
+  "voice": "elevenlabs",
+  "createdAt": "2026-12-27T18:02:40.994Z"
+}

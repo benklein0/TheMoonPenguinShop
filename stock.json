@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T22:30:05.802Z",
+  "updated": "2026-12-28T23:30:05.880Z",
   "outOfStock": [
     "flower-bag-hook-silver-foldable-purse-hanger-with-blossom-on",
     "bee-bag-hook-gold-foldable-purse-hanger-with-bumblebee-on-bl",
@@ -82,6 +82,7 @@
     "cat-pill-case-brass-kitten-on-white-resin-inlay-two-compartm",
     "seastar-pill-box-navy-blue-resin-inlay-on-antiqued-bronze-4-",
     "seastar-pill-box-white-epoxy-resin-inlay-on-three-compartmen",
+    "gold-serpent-pill-box-black-resin-brass-travel-organizer",
     "red-glossy-resin-pill-box-gold-cupid-cherub-kawaii-travel-ca",
     "gold-snake-pill-box-black-resin-inlay-stainless-steel-travel",
     "silver-fleur-de-lis-pill-box-red-resin-drug-storage-case",
@@ -172,6 +173,7 @@
     4530349987,
     4503811430,
     4561781270,
+    4,
     6,
     11,
     30,
@@ -183,7 +185,6 @@
   "prices": {
     "1": 36,
     "3": 36,
-    "4": 36,
     "15": 50,
     "22": 36,
     "24": 50,

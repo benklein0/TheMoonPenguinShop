@@ -3921,7 +3921,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has an polished chrome finish and is embellished with a silver flower. This is set on a background of glossy pastel blue resin.\n\nComes in a gift bag, ready to give or keep.",
     "price": 25,
     "currency": "USD",
-    "quantity": 3,
+    "quantity": 2,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/09b36f/8030558316/il_fullxfull.8030558316_qzcj.jpg",
       "https://i.etsystatic.com/49661368/r/il/9941df/8030558314/il_fullxfull.8030558314_o2fu.jpg",
@@ -4704,7 +4704,7 @@
     "description": "Keep your handbag off the floor when you're dining out with this useful purse hook. The nonslip underside will keep your purse hanging safely on the counter or table. It's a slim little gadget that folds up quickly and is easy to store in a the side pocket of your purse until you need it again. \n\nThis stylish bag hook has a gold finish and is embellished with a brass four leaf clover. This is set on a background of glossy green resin.\n\nComes in a gift bag, ready to give or keep.\n\nHolds 10 lbs.",
     "price": 25,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/95d562/8822305529/il_fullxfull.8822305529_hu93.jpg",
       "https://i.etsystatic.com/49661368/r/il/7140ce/8822305523/il_fullxfull.8822305523_c7ua.jpg",
@@ -9417,7 +9417,7 @@
       "sophisticated case"
     ],
     "materials": "Resin,metal",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"

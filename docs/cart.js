@@ -129,6 +129,7 @@
       '<div class="mps-cart-items"></div>' +
       '<div class="mps-cart-footer">' +
       '<div class="mps-cart-subtotal"></div>' +
+      '<div class="mps-cart-shipping"></div>' +
       '<button type="button" class="mps-cart-checkout">Checkout</button>' +
       '<button type="button" class="mps-cart-clear" hidden>Clear Cart</button>' +
       '<div class="mps-cart-status"></div>' +
@@ -170,6 +171,15 @@
     badge.hidden = count === 0;
   }
 
+  // Only the wording lives here. The amount charged is set by api/checkout.js in
+  // the moonpenguin-checkout repo, so change both together.
+  function shippingNote(itemCount) {
+    if (itemCount === 0) return '';
+    return Math.round(cartTotal() * 100) >= 3500
+      ? 'US shipping: Free'
+      : 'US shipping: $6.00 (free on orders of $35 or more)';
+  }
+
   function renderDrawer() {
     const itemsEl = document.querySelector('.mps-cart-items');
     const subtotalEl = document.querySelector('.mps-cart-subtotal');
@@ -194,6 +204,7 @@
       )).join('');
     }
     subtotalEl.textContent = 'Subtotal: $' + cartTotal().toFixed(2);
+    document.querySelector('.mps-cart-shipping').textContent = shippingNote(cart.length);
 
     const clearBtn = document.querySelector('.mps-cart-clear');
     if (clearBtn) clearBtn.hidden = cart.length === 0;
@@ -289,7 +300,8 @@
       '.mps-qty-btn{width:22px;height:22px;border:1px solid rgba(201,169,110,0.4);background:none;cursor:pointer;font-size:0.85rem;}' +
       '.mps-cart-remove{margin-left:auto;background:none;border:none;color:var(--muted,#9e8e7a);font-size:0.72rem;text-decoration:underline;cursor:pointer;}' +
       '.mps-cart-footer{padding:20px 24px 28px;border-top:1px solid rgba(201,169,110,0.25);}' +
-      '.mps-cart-subtotal{font-size:0.95rem;margin-bottom:14px;color:var(--dark,#1a1612);}' +
+      '.mps-cart-subtotal{font-size:0.95rem;margin-bottom:4px;color:var(--dark,#1a1612);}' +
+      '.mps-cart-shipping{font-size:0.8rem;margin-bottom:14px;color:var(--mid,#5c4f3d);}' +
       '.mps-cart-checkout{width:100%;background:var(--dark,#1a1612);color:var(--cream,#f5f0e8);border:none;padding:14px;font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;}' +
       '.mps-cart-checkout:hover{background:var(--gold,#c9a96e);color:var(--dark,#1a1612);}' +
       '.mps-cart-checkout:disabled{opacity:0.6;cursor:not-allowed;}' +

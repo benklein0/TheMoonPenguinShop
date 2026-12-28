@@ -284,6 +284,7 @@
     <div class="modal-info">
       <div class="modal-title" id="modal-title"></div>
       <div class="modal-price" id="modal-price"></div>
+      <div id="modal-shipping" style="font-size:0.8rem;color:var(--mid,#5c4f3d);margin-bottom:12px;"></div>
       <div class="modal-qty" id="modal-qty"></div>
       <div class="modal-desc" id="modal-desc"></div>
       <div class="modal-materials" id="modal-materials"></div>
@@ -451,6 +452,7 @@ function openModal(id) {
 
   document.getElementById('modal-title').textContent = product.title;
   document.getElementById('modal-price').textContent = `$${product.price.toFixed(2)}`;
+  document.getElementById('modal-shipping').textContent = product.price >= 35 ? 'Free US shipping' : '$6 US shipping, free on orders of $35 or more';
   document.getElementById('modal-qty').textContent = product.quantity === 1 ? '⚠️ Only 1 left' : `${product.quantity} available`;
   document.getElementById('modal-desc').textContent = product.description;
   document.getElementById('modal-materials').textContent = product.materials ? `Materials: ${product.materials}` : '';

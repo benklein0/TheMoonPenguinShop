@@ -311,7 +311,7 @@
       "bee bumblebee"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Black"
@@ -4022,7 +4022,7 @@
     "description": "This decorative pill box is great for daily pills or vitamins, emergency meds or mints.\nAlso makes a great tooth fairy box or jewelry case.\n\nThis stylish metal pill box, decorated with a silver moon, has a mirror inside.\n\nIt's travel-friendly, discreet, and has two compartments.\n\nThe pill box arrives in fabric pouch and is ready to gift.\n\nThe storage case is embellished with silver moon. This is inlaid in hand painted black glossy resin that gives it a flawless, expensive look.\n\nSIZE: 2 1/2\" x 1 3/4\" x 1/2\"",
     "price": 36,
     "currency": "USD",
-    "quantity": 2,
+    "quantity": 1,
     "images": [
       "https://i.etsystatic.com/49661368/r/il/09bb66/8208867688/il_fullxfull.8208867688_8cl8.jpg",
       "https://i.etsystatic.com/49661368/r/il/13ab11/8260165007/il_fullxfull.8260165007_qyd5.jpg",
@@ -10760,7 +10760,7 @@
       "mint green resin"
     ],
     "materials": "Brass,Stainless steel,Resin,Mirror",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Green"
     ],

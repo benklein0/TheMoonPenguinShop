@@ -81,7 +81,7 @@
       "small brass compact"
     ],
     "materials": "Brass,Resin,Mirror",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Red"

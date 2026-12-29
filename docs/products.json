@@ -907,7 +907,7 @@
       "pill box trinket"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Blue",
@@ -5145,7 +5145,7 @@
       "gold tone metal"
     ],
     "materials": "",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Gold",
       "Red"

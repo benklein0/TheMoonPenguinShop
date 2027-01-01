@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T02:30:07.564Z",
+  "updated": "2027-01-01T03:30:06.407Z",
   "outOfStock": [
     "butterfly-pill-box-bright-red-resin-medicine-storage-case",
     "rabbit-purse-hook-gold-foldable-bag-hanger-with-brass-bunny-",
@@ -64,9 +64,11 @@
     "seastar-pill-box-white-epoxy-resin-inlay-on-three-compartmen",
     "gold-snake-pill-box-black-resin-inlay-stainless-steel-travel",
     "silver-fleur-de-lis-pill-box-red-resin-drug-storage-case",
+    "skull-pill-case-gold-7-day-medicine-organizer-with-black-res",
     "red-glossy-resin-pill-box-with-brass-bee-medicine-storage-ca",
     "brass-butterfly-compact-mirror-purse-mirror-with-red-resin-i",
     "brass-serpent-pocket-mirror-red-resin-compact-stylish-access",
+    "brass-skull-pill-box-black-resin-three-compartment-travel-ca",
     "texas-longhorn-pill-box-hand-painted-black-resin-silver-inla"
   ],
   "soldOutIds": [
@@ -133,9 +135,11 @@
     4561781270,
     11,
     30,
+    66,
     84,
     113,
     119,
+    126,
     159
   ],
   "prices": {
@@ -155,7 +159,6 @@
     "52": 50,
     "55": 35,
     "59": 50,
-    "66": 50,
     "68": 35,
     "69": 35,
     "70": 50,
@@ -171,7 +174,6 @@
     "91": 36,
     "121": 54,
     "125": 45,
-    "126": 42,
     "133": 36,
     "187": 35,
     "1681082945": 35,

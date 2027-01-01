@@ -4138,7 +4138,7 @@
       "three compartments"
     ],
     "materials": "Steel,resin,metal",
-    "inStock": true,
+    "inStock": false,
     "color": [
       "Silver",
       "Pink"
@@ -5344,7 +5344,7 @@
       "stocking stuffer"
     ],
     "materials": "",
-    "inStock": false,
+    "inStock": true,
     "color": [
       "Gold",
       "Black"
@@ -5354,7 +5354,7 @@
     ],
     "listingId": 4639377215,
     "etsyUrl": "https://www.etsy.com/listing/4639377215/bunny-pill-case-gold-running-rabbit-7",
-    "lastLive": "2026-12-31"
+    "lastLive": "2027-01-01"
   },
   {
     "id": 4639372573,
